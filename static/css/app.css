@@ -1,0 +1,110 @@
+/* Gaya Visual Portal Berita Publik Anomali Anggaran */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap');
+
+:root {
+  --surface: #FAFAF8;
+  --surface-alt: #F0EFEB;
+  --ink: #1A1A1A;
+  --ink-secondary: #5C5C5C;
+  --primary: #1B3A5C;
+  --accent: #B8432F;
+  --ok: #2D7A4F;
+  --border: #D4D2CC;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-editorial {
+  font-family: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
+}
+
+/* Navigasi dan Aksesibilitas Keyboard */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+a[href],
+button,
+select,
+label[for],
+input[type="submit"],
+input[type="button"],
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* Target Sentuh Minimal 44px untuk Mobile */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Garis Pembatas Koran */
+.newspaper-divider {
+  border-top: 1px solid var(--border);
+}
+
+/* Transisi Halus Khusus Hover Sesuai MOTION 1 */
+a,
+button,
+input,
+select,
+textarea,
+.custom-dropdown-option {
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Custom Accessible Dropdown Component */
+.custom-dropdown-container {
+  position: relative;
+}
+
+.custom-dropdown-menu {
+  z-index: 1000 !important;
+}
+
+.custom-dropdown-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-dropdown-menu::-webkit-scrollbar-track {
+  background: #F0EFEB;
+}
+
+.custom-dropdown-menu::-webkit-scrollbar-thumb {
+  background: #D4D2CC;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

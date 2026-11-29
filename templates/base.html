@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Anomali Anggaran{% endblock %} - Portal Pemantauan Infrastruktur Publik Indonesia</title>
+  
+  <!-- Tipografi Editorial: Source Serif 4 + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#FAFAF8',
+            'surface-alt': '#F0EFEB',
+            ink: '#1A1A1A',
+            'ink-secondary': '#5C5C5C',
+            primary: '#1B3A5C',
+            accent: '#B8432F',
+            ok: '#2D7A4F',
+            'border-custom': '#D4D2CC'
+          },
+          fontFamily: {
+            serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Gaya Khusus Aplikasi -->
+  <link rel="stylesheet" href="/static/css/app.css?v={{ asset_version }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full flex flex-col bg-[#FAFAF8] text-[#1A1A1A] antialiased">
+  <!-- Tautan Aksesibilitas Lewati ke Konten Utama -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1B3A5C] focus:text-white focus:rounded focus:shadow-md focus:font-semibold">
+    Lewati ke konten utama
+  </a>
+
+  <!-- Header Editorial Surat Kabar Publik (Sticky Tanpa Tombol Login, Ramping 1 Baris di Layar Mobile) -->
+  <header class="bg-[#1B3A5C] text-white border-b-2 border-[#12273e] sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between min-h-[56px] py-1.5 sm:py-2.5">
+        <!-- Logo & Judul Portal Berita -->
+        <div class="flex flex-col justify-center">
+          <a href="/" class="group inline-flex items-baseline gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <span class="font-serif font-bold whitespace-nowrap text-sm sm:text-xl tracking-tight text-white group-hover:text-amber-200 transition-colors">
+              ANOMALI ANGGARAN
+            </span>
+          </a>
+          <span class="hidden sm:block text-xs text-slate-300 font-sans tracking-wide">
+            Portal Pemantauan Infrastruktur Publik Indonesia TA {{ TARGET_FISCAL_YEAR }}
+          </span>
+        </div>
+
+        <!-- Navigasi Utama Publik (Hanya Rute yang Tersedia) -->
+        <nav aria-label="Navigasi Utama" class="flex items-center gap-2 shrink-0">
+          <a href="/" class="tap-target px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded transition-colors min-h-[44px] flex items-center {% if active_page == 'beranda' %}bg-white/15 text-white font-bold border-b-2 border-amber-300{% else %}text-slate-200 hover:bg-white/10 hover:text-white{% endif %}">
+            Beranda
+          </a>
+          <a href="/audit-log" class="tap-target px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded transition-colors min-h-[44px] flex items-center {% if active_page == 'audit' %}bg-white/15 text-white font-bold border-b-2 border-amber-300{% else %}text-slate-200 hover:bg-white/10 hover:text-white{% endif %}">
+            Audit Log
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama Halaman -->
+  <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer Publik Transparan & Berprinsip Etika -->
+  <footer class="bg-[#F0EFEB] border-t border-[#D4D2CC] mt-12 py-8 text-[#5C5C5C] text-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-serif font-bold text-sm text-[#1B3A5C]">ANOMALI ANGGARAN</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1B3A5C]/10 text-[#1B3A5C] border border-[#1B3A5C]/20">MVP v1.0</span>
+          </div>
+          <p class="leading-relaxed mb-2 text-[#1A1A1A]">
+            Prinsip Etika: Deteksi anomali, bukan menuduh. Hasil sistem adalah indikasi awal berbasis data publik resmi untuk ditinjau manusia.
+          </p>
+          <p class="text-[11px] text-[#5C5C5C] leading-normal">
+            Sistem pengawasan publik independen berbasis data terbuka pengadaan pemerintah. Tidak menggantikan fungsi audit formal BPK, BPKP, atau aparat penegak hukum.
+          </p>
+        </div>
+        <div class="md:text-right">
+          <div class="font-semibold text-slate-800 mb-1">Sumber Data Resmi</div>
+          <p class="text-[11px] mb-2">
+            Disinkronisasi secara langsung dari basis data publik SiRUP LKPP Republik Indonesia (K/L/PD terverifikasi).
+          </p>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:flex sm:flex-wrap sm:items-center md:justify-end sm:gap-3 text-xs font-semibold text-[#1B3A5C]">
+            <a href="/" class="hover:underline whitespace-nowrap">Beranda</a>
+            <span class="hidden sm:inline">&bull;</span>
+            <a href="/audit-log" class="hover:underline whitespace-nowrap">Audit Log Terbuka</a>
+            <span class="hidden sm:inline">&bull;</span>
+            <a href="/status" class="hover:underline whitespace-nowrap">Status Sistem</a>
+            <span class="hidden sm:inline">&bull;</span>
+            <a href="/tentang" class="hover:underline whitespace-nowrap">Tentang Proyek</a>
+          </div>
+        </div>
+      </div>
+      <div class="newspaper-divider mt-6 pt-4 text-center text-[11px] text-[#5C5C5C]">
+        &copy; 2026 Anomali Anggaran Indonesia. Transparansi untuk akuntabilitas publik.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Aplikasi -->
+  <script src="/static/js/app.js?v={{ asset_version }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

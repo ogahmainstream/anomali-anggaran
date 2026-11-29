@@ -1,0 +1,772 @@
+{% extends "base.html" %}
+
+{% block title %}Rincian Kasus {{ project.kode_rup }} - {{ project.project_name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Navigasi Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="text-xs text-[#5C5C5C] flex items-center gap-2">
+    <a href="/" class="hover:underline text-[#1B3A5C] font-semibold">Beranda</a>
+    <span>/</span>
+    <span class="text-slate-400">Proyek</span>
+    <span>/</span>
+    <span class="font-mono text-[#1A1A1A] font-bold">{{ project.kode_rup }}</span>
+  </nav>
+
+  <!-- Banner Kasus Utama & Skor Anomali -->
+  <section aria-labelledby="heading-kasus" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 border-b border-[#D4D2CC] pb-6">
+      <div class="space-y-2 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-mono px-2 py-0.5 bg-slate-100 text-slate-700 font-bold rounded-sm border border-slate-300">
+            RUP {{ project.kode_rup }}
+          </span>
+          <span id="project-header-score-cat" class="px-2.5 py-0.5 rounded text-xs font-bold {% if assessment.total_score >= 80 %}bg-[#8B1A1A] text-white{% elif assessment.total_score >= 60 %}bg-[#B8432F] text-white{% elif assessment.total_score >= 30 %}bg-[#C4890F] text-stone-900{% else %}bg-[#2D7A4F] text-white{% endif %}">
+            {{ assessment.score_category }}
+          </span>
+          <span id="project-review-badge" class="px-2 py-0.5 bg-stone-100 text-stone-700 font-semibold rounded-sm border border-stone-200">
+            Status Tinjauan: {{ assessment.review_label | format_label }}
+          </span>
+          <span id="project-priority-badge" class="px-2 py-0.5 bg-stone-100 text-stone-700 font-semibold rounded-sm border border-stone-200">
+            Prioritas: {{ project.priority_tier | format_label }}
+          </span>
+        </div>
+
+        <h1 id="heading-kasus" class="font-serif font-bold text-xl sm:text-2xl lg:text-3xl text-[#1B3A5C] leading-tight break-words [overflow-wrap:anywhere]">
+          {{ project.project_name }}
+        </h1>
+
+        <div class="text-xs sm:text-sm text-[#5C5C5C] flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-x-4">
+          <span>Satker: <strong class="text-slate-800">{{ project.opd_name }}</strong></span>
+          <span>Wilayah: <strong class="text-slate-800">{{ project.region }}</strong></span>
+          <span>Tahun Anggaran: <strong class="text-slate-800">{{ project.budget_year }}</strong></span>
+        </div>
+      </div>
+
+      <!-- Kotak Skor Anomali Prominen -->
+      <div id="project-score-box" class="flex-shrink-0 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm p-4 text-center min-w-[180px]">
+        <div class="text-[11px] font-semibold text-[#5C5C5C] uppercase tracking-wider">Anomaly Score</div>
+        <div id="project-score-val" class="text-3xl sm:text-4xl font-bold font-sans mt-1 {% if assessment.total_score >= 80 %}text-[#8B1A1A]{% elif assessment.total_score >= 60 %}text-[#B8432F]{% elif assessment.total_score >= 30 %}text-[#C4890F]{% else %}text-[#2D7A4F]{% endif %}">
+          {{ assessment.total_score }}<span class="text-base text-[#5C5C5C] font-normal">/100</span>
+        </div>
+        <div id="project-score-cat" class="text-xs font-bold text-[#1A1A1A] mt-1">{{ assessment.score_category }}</div>
+      </div>
+    </div>
+
+    <!-- Banner Etika Pengawasan Publik -->
+    <div class="mt-4 p-3 bg-[#F0EFEB] border-l-4 border-[#1B3A5C] text-xs text-[#1A1A1A] leading-relaxed">
+      <strong>Catatan Etika:</strong> Indikasi awal, bukan tuduhan hukum. Skor dan kategori dihasilkan secara komputasional dari data pengadaan publik resmi untuk mendukung peninjauan teknis manusia secara independen.
+    </div>
+
+    <!-- Ringkasan Alasan Deteksi AI -->
+    <div class="mt-4 p-3 bg-white border border-[#D4D2CC] rounded-sm text-xs leading-relaxed">
+      <span class="font-bold text-[#1B3A5C]">Kesimpulan Penilaian Sistem:</span>
+      <span id="system-conclusion-text">{{ assessment.explanation_summary }}</span>
+    </div>
+  </section>
+
+  <!-- Kartu Fakta 5W + 1H Lengkap -->
+  <section aria-labelledby="heading-fakta" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-3 mb-6">
+      <h2 id="heading-fakta" class="font-serif font-bold text-lg sm:text-xl text-[#1B3A5C]">
+        Rangkuman Fakta Pengadaan (5W + 1H)
+      </h2>
+      <p class="text-xs text-[#5C5C5C] mt-0.5">
+        Parameter resmi proyek sebagaimana tercatat pada basis data pengadaan pemerintah.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Kolom Kiri: What, Who, Where -->
+      <div class="space-y-5">
+        <!-- WHAT -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">What (Pekerjaan Apa)</div>
+          <div class="text-xs font-semibold text-[#1A1A1A] mt-1">{{ project.project_name }}</div>
+          <div class="text-xs text-[#5C5C5C] mt-1">Kategori: {{ project.work_category }}</div>
+          <div class="text-xs text-[#5C5C5C]">Volume: {{ project.volume_text or 'Belum dicantumkan' }}</div>
+          <div class="text-xs text-[#5C5C5C]">Spesifikasi: {{ project.specification_text or 'Standar teknis dinas terkait' }}</div>
+        </div>
+
+        <!-- WHO -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">Who (Siapa Pelaksana)</div>
+          <div class="text-xs font-semibold text-[#1A1A1A] mt-1">Satker / OPD: {{ project.opd_name }}</div>
+          <div class="text-xs text-[#5C5C5C] mt-1">Pemerintah Daerah: {{ project.region }}, {{ project.province or TARGET_PROVINCE }}</div>
+          <div class="text-xs text-[#5C5C5C]">ID KLPD: {{ project.klpd_id or TARGET_KLPD_ID }}</div>
+        </div>
+
+        <!-- WHERE & Mini Map -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">Where (Di Mana Lokasi)</div>
+          <div class="text-xs font-semibold text-[#1A1A1A] mt-1">
+            {{ project.location_detail or project.region }}
+          </div>
+          <div class="text-xs text-[#5C5C5C] mt-1">
+            Presisi Lokasi: <span class="font-mono text-slate-700 font-semibold">{{ project.location_precision | format_label }}</span>
+          </div>
+
+          <!-- Peta Mini Lokasi -->
+          {% if project.latitude and project.longitude %}
+          <div class="mt-3">
+            <div id="detail-mini-map" class="w-full h-48 border border-[#D4D2CC] rounded-sm bg-slate-100 z-10"></div>
+            <div class="text-[11px] text-[#5C5C5C] mt-1">
+              Koordinat: {{ project.latitude }}, {{ project.longitude }}
+            </div>
+          </div>
+          {% else %}
+          <div class="mt-2 p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-xs text-[#5C5C5C]">
+            Koordinat spasial spesifik belum terdaftar pada data resmi publik SiRUP (Status: unknown).
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Why, When, How, Provenance -->
+      <div class="space-y-5">
+        <!-- WHY (Anggaran & Pendanaan) -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">Why (Berapa Pagu & Sumber Dana)</div>
+          <div class="text-base font-bold font-sans text-[#1B3A5C] mt-1">
+            {{ project.budget_ceiling | format_rupiah }}
+          </div>
+          <div class="text-xs text-[#5C5C5C] mt-1">Sumber Dana: {{ project.funding_source or 'APBD' }}</div>
+          <div class="text-xs text-[#5C5C5C]">Kode MAK / DPA: {{ project.mak_code or 'Belum tercatat' }}</div>
+        </div>
+
+        <!-- WHEN (Jadwal Pengadaan) -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">When (Kapan Pelaksanaan)</div>
+          <div class="text-xs text-[#1A1A1A] mt-1">
+            Jadwal Pemilihan: <strong class="text-slate-800">{{ project.schedule_selection or 'Belum dijadwalkan' }}</strong>
+          </div>
+          <div class="text-xs text-[#1A1A1A] mt-1">
+            Jadwal Kontrak: <strong class="text-slate-800">{{ project.schedule_start | format_date }} s/d {{ project.schedule_end | format_date }}</strong>
+          </div>
+          <div class="text-xs text-[#5C5C5C] mt-1">
+            Status Pelaporan Resmi: {{ project.reported_status or 'Terumumkan' }} (Progres Fisik: {{ project.reported_progress or 0 }}%)
+          </div>
+        </div>
+
+        <!-- HOW (Metode Pengadaan) -->
+        <div class="border-l-2 border-[#1B3A5C] pl-3">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">How (Bagaimana Mekanisme)</div>
+          <div class="text-xs font-semibold text-[#1A1A1A] mt-1">
+            Metode Pemilihan: {{ project.procurement_method or 'Tender / Pengadaan Langsung' }}
+          </div>
+          <div class="text-xs text-[#5C5C5C] mt-1">
+            Tingkat Prioritas Pengawasan: {{ project.priority_tier | format_label }}
+          </div>
+        </div>
+
+        <!-- PROVENANCE (Tautan Sumber Resmi) -->
+        <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm">
+          <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">Tautan Sumber Resmi Pemerintah</div>
+          <p class="text-xs text-[#5C5C5C] mt-1 mb-2">
+            Paket ini dipindai langsung dari basis data publik SiRUP LKPP.
+          </p>
+          <a
+            href="{{ project.source_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tap-target inline-flex items-center px-3 py-1.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm"
+          >
+            Buka Halaman Paket di SiRUP LKPP &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Breakdown Transparan 5 Indikator Anomali (A s.d. E) -->
+  <section aria-labelledby="heading-indikator" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-3 mb-6">
+      <h2 id="heading-indikator" class="font-serif font-bold text-lg sm:text-xl text-[#1B3A5C]">
+        Transparansi Perhitungan Indikator Anomali (A s.d. E)
+      </h2>
+      <p class="text-xs text-[#5C5C5C] mt-0.5">
+        Setiap poin dihitung dari data resmi tanpa asumsi subjektif. Indikator tanpa data memadai ditandai "Data Belum Tersedia".
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      {% for ind in assessment.indicators_breakdown %}
+      <div id="indicator-card-{{ ind.indicator }}" class="p-4 border rounded-sm {% if ind.points > 0 %}border-red-200 bg-red-50/40{% else %}border-[#D4D2CC] bg-[#FAFAF8]{% endif %}">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#1B3A5C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              {{ ind.indicator }}
+            </span>
+            <span class="font-bold text-sm text-[#1B3A5C]">{{ ind.name }}</span>
+            <span class="indicator-status-badge text-xs font-mono px-2 py-0.5 rounded border whitespace-nowrap shrink-0 {% if ind.status == 'review_required' %}bg-red-100 text-[#B8432F] border-red-300 font-bold{% elif ind.status == 'consistent' %}bg-emerald-100 text-[#2D7A4F] border-emerald-300{% else %}bg-stone-100 text-stone-600 border-stone-300{% endif %}">
+              {{ ind.status | format_label }}
+            </span>
+          </div>
+
+          <div class="indicator-points font-mono text-xs sm:text-sm font-bold shrink-0 {% if ind.points > 0 %}text-[#B8432F]{% else %}text-slate-600{% endif %}">
+            Poin: {{ ind.points }} / {{ ind.max_points }}
+          </div>
+        </div>
+
+        <p class="indicator-explanation text-xs text-[#1A1A1A] leading-relaxed">
+          {{ ind.explanation }}
+        </p>
+
+        {% if ind.metrics %}
+        <div class="mt-2.5 pt-2 border-t border-[#D4D2CC]/60 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5C5C5C]">
+          {% if ind.indicator == 'A' %}
+            {% if ind.metrics.median_ceiling %}
+            <span>Median pembanding: <strong class="text-slate-800">{{ ind.metrics.median_ceiling | format_rupiah }}</strong></span>
+            <span>Rasio pagu: <strong class="text-slate-800">{{ ind.metrics.ratio }}x</strong></span>
+            <span>Sampel: <strong class="text-slate-800">{{ ind.metrics.sample_count }} paket sejenis</strong></span>
+            {% else %}
+            <span>Data pembanding belum mencapai ambang minimal</span>
+            {% endif %}
+          {% elif ind.indicator == 'B' %}
+            {% if ind.metrics.schedule_end %}
+            <span>Target selesai: <strong class="text-slate-800">{{ ind.metrics.schedule_end | format_date }}</strong></span>
+            {% if ind.metrics.days_overdue > 0 %}
+            <span class="text-[#B8432F] font-semibold">Terlewat: {{ ind.metrics.days_overdue }} hari</span>
+            {% else %}
+            <span class="text-[#2D7A4F]">Jadwal masih berjalan</span>
+            {% endif %}
+            {% else %}
+            <span>Jadwal penyelesaian belum diumumkan</span>
+            {% endif %}
+          {% elif ind.indicator == 'C' %}
+            {% if ind.metrics.days_gap %}
+            <span>Rentang pemantauan: <strong class="text-slate-800">{{ ind.metrics.days_gap }} hari</strong></span>
+            <span>Perubahan fisik: <strong class="text-slate-800">{{ ind.metrics.progress_delta }}%</strong></span>
+            {% if ind.metrics.deviation > 0 %}
+            <span class="text-[#B8432F]">Deviasi target: {{ ind.metrics.deviation }}%</span>
+            {% endif %}
+            {% else %}
+            <span>Menunggu pelaporan berkala minimal 2 titik</span>
+            {% endif %}
+          {% elif ind.indicator == 'D' %}
+            <span>Bukti terverifikasi: <strong class="text-slate-800">{{ ind.metrics.evidence_count }} foto</strong></span>
+            {% if ind.metrics.damage_detections > 0 %}
+            <span class="text-[#B8432F] font-semibold">Kerusakan: {{ ind.metrics.damage_detections }} titik</span>
+            {% endif %}
+            {% if ind.metrics.equipment_detections > 0 %}
+            <span class="text-[#2D7A4F] font-semibold">Alat berat: {{ ind.metrics.equipment_detections }} unit</span>
+            {% endif %}
+            {% if ind.metrics.max_trust_weight > 0 %}
+            <span>Bobot tertinggi: <strong class="text-slate-800">{{ ind.metrics.max_trust_weight }}</strong></span>
+            {% endif %}
+            {% if ind.metrics.avg_trust_weight is defined and ind.metrics.avg_trust_weight > 0 %}
+            <span>Bobot rata-rata: <strong class="text-slate-800">{{ ind.metrics.avg_trust_weight }}</strong></span>
+            {% endif %}
+            {% if ind.metrics.has_conflict %}
+            <span class="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-300">Temuan Kontradiktif</span>
+            {% endif %}
+          {% elif ind.indicator == 'E' %}
+            <span>Jumlah versi: <strong class="text-slate-800">{{ ind.metrics.version_count }} riwayat</strong></span>
+            {% if ind.metrics.pagu_diff_pct is defined and ind.metrics.pagu_diff_pct > 0 %}
+            <span>Pergeseran pagu: <strong class="text-slate-800">{{ ind.metrics.pagu_diff_pct }}%</strong></span>
+            {% endif %}
+            {% if ind.metrics.schedule_changed %}
+            <span class="text-[#B8432F]">Jadwal pernah direvisi</span>
+            {% endif %}
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Bukti Visual Lapangan Warga & Pengiriman Bukti -->
+  <section aria-labelledby="heading-bukti-lapangan" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm space-y-6">
+    <div class="border-b border-[#D4D2CC] pb-3">
+      <h2 id="heading-bukti-lapangan" class="font-serif font-bold text-lg sm:text-xl text-[#1B3A5C]">
+        Bukti Visual Lapangan Warga & Inferensi AI Vision
+      </h2>
+      <p class="text-xs text-[#5C5C5C] mt-0.5">
+        Kirimkan foto kondisi jalan nyata di lapangan. Model YOLOv8 mendeteksi jalan berlubang, retak, atau alat berat secara otomatis dengan verifikasi 3 lapis integritas.
+      </p>
+    </div>
+
+    <!-- Form Kirim Bukti Proyek -->
+    <div class="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm">
+      <h3 class="font-serif font-bold text-base text-[#1B3A5C] mb-3">
+        Kirim Bukti Foto Lapangan
+      </h3>
+
+      <form id="form-evidence" class="space-y-4" enctype="multipart/form-data">
+        <div id="evidence-feedback" class="hidden"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Input Berkas Foto Kustom & Editorial -->
+          <div>
+            <label id="label-photo-input" for="evidence-photo" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+              Foto Lapangan Terkini <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="file"
+              id="evidence-photo"
+              name="photo"
+              accept="image/*"
+              required
+              class="sr-only"
+            >
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <button
+                type="button"
+                id="btn-select-photo"
+                class="tap-target px-4 py-2.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors min-h-[44px]"
+              >
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span>Unggah Foto Lapangan</span>
+              </button>
+              <span id="selected-photo-name" class="text-xs text-[#5C5C5C] truncate flex-1 px-1 py-1 sm:py-0">
+                Belum ada foto yang dipilih
+              </span>
+            </div>
+            <span class="text-[11px] text-[#5C5C5C] mt-1.5 block">
+              Di HP Anda dapat mengambil foto langsung lewat kamera atau memilih dari galeri; di komputer pilih berkas gambar (JPEG, PNG, WEBP). Otomatis dikompresi maks 1280px agar ringan.
+            </span>
+
+            <!-- Preview Gambar Sebelum Unggah -->
+            <div id="photo-preview-container" class="hidden mt-3 p-2 bg-white border border-[#D4D2CC] rounded-sm">
+              <div class="flex items-center justify-between mb-1.5 text-[11px] text-[#5C5C5C]">
+                <span>Pratinjau Foto:</span>
+                <button type="button" id="btn-clear-preview" class="text-red-600 hover:underline">Hapus Foto</button>
+              </div>
+              <img id="photo-preview" src="#" alt="Pratinjau Foto" class="max-h-48 rounded-sm object-contain mx-auto">
+            </div>
+          </div>
+
+          <!-- Koordinat GPS & Standar Verifikasi Otomatis 3 Lapis -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                Koordinat GPS Perangkat (Opsional untuk Verifikasi Spasial)
+              </label>
+              <div class="flex flex-col items-stretch sm:flex-row sm:items-center gap-2">
+                <button
+                  type="button"
+                  id="btn-get-gps"
+                  class="tap-target w-full sm:w-auto px-3 py-2 bg-stone-200 hover:bg-stone-300 text-[#1A1A1A] text-xs font-semibold rounded-sm shadow-sm min-h-[44px]"
+                >
+                  Ambil Koordinat GPS Perangkat
+                </button>
+                <span id="gps-status" class="text-[11px] text-[#5C5C5C]">Belum diambil</span>
+              </div>
+              <input type="hidden" id="gps-lat" name="gps_latitude" value="">
+              <input type="hidden" id="gps-lon" name="gps_longitude" value="">
+            </div>
+
+            <!-- Standar Verifikasi Otomatis 3 Lapis (Menggantikan Slider Threshold Publik) -->
+            <div class="p-3 bg-[#F0EFEB] border border-[#D4D2CC] rounded-sm space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs border-b border-[#D4D2CC]/70 pb-1.5">
+                <span class="font-serif font-bold text-[#1B3A5C]">Standar Verifikasi Otomatis 3 Lapis</span>
+                <span class="font-mono text-[10px] font-bold text-[#1B3A5C] bg-white px-2 py-0.5 rounded border border-[#D4D2CC] whitespace-nowrap self-start sm:self-auto">Ambang AI: 25% (Terkunci)</span>
+              </div>
+              <ol class="text-[11px] text-[#1A1A1A] space-y-2 list-decimal list-inside leading-relaxed">
+                <li>
+                  <strong class="text-[#1B3A5C]">Ambang Deteksi AI 25% (Terkunci):</strong> Batas kepekaan minimal model YOLOv8 agar retakan tipis tetap tertangkap tanpa mudah tertipu bayangan. Nilai ini dikunci di server agar tidak dapat dimanipulasi pengguna.
+                </li>
+                <li>
+                  <strong class="text-[#1B3A5C]">Sidik Jari Digital (SHA-256):</strong> Kode unik yang dihasilkan dari berkas foto asli untuk menolak otomatis jika gambar yang sama dikirim berulang kali.
+                </li>
+                <li>
+                  <strong class="text-[#1B3A5C]">Data Kamera (EXIF) & GPS:</strong> Informasi waktu dan lokasi bawaan saat foto dijepret, lalu dicocokkan dengan koordinat proyek serta jam terima server (WIB).
+                </li>
+                <li>
+                  <strong class="text-[#1B3A5C]">Bobot Kepercayaan (0.30 s/d 1.00):</strong> Faktor pengali yang menentukan seberapa besar pengaruh foto terhadap skor anomali (seluruh bukti foto dibatasi maksimal 20 dari 100 poin).
+                  <ul class="mt-1 pl-4 space-y-1 list-disc text-[#5C5C5C]">
+                    <li>
+                      <em class="font-semibold text-slate-700">Pengaruh bobot kecil (misal 0.35 tanpa GPS/EXIF):</em> Jika AI menemukan kerusakan bernilai dasar 20 poin, foto ini hanya menyumbang sekitar 7 poin (20 x 0.35), sehingga satu foto anonim tidak dapat memanipulasi status proyek.
+                    </li>
+                    <li>
+                      <em class="font-semibold text-slate-700">Pengaruh bobot penuh (1.00 dengan GPS dekat proyek dan EXIF utuh):</em> Temuan kerusakan yang sama menyumbang penuh 20 poin, namun tetap dikombinasikan dengan 80 poin dari data resmi pemerintah dan diverifikasi silang bila ada foto warga lain.
+                    </li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Catatan Pelapor -->
+            <div>
+              <label for="reporter-note" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                Catatan Lapangan Warga (Opsional)
+              </label>
+              <input
+                type="text"
+                id="reporter-note"
+                name="reporter_note"
+                placeholder="Contoh: Kondisi jalan di dekat jembatan desa..."
+                class="w-full px-3 py-2 text-xs border border-[#D4D2CC] rounded-sm bg-white focus:border-[#1B3A5C] min-h-[44px]"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[#D4D2CC]">
+          <button
+            type="submit"
+            id="btn-submit-evidence"
+            class="tap-target px-5 py-2.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm focus:ring-2 focus:ring-offset-2 focus:ring-[#1B3A5C]"
+          >
+            Kirim Bukti & Analisis AI Vision
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Galeri & Timeline Bukti Lapangan -->
+    <div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-4">
+        <h3 class="font-serif font-bold text-base text-[#1B3A5C]">
+          Galeri & Timeline Bukti Lapangan (<span id="evidence-count-badge">{{ evidences | length }}</span>)
+        </h3>
+        <span class="text-xs text-[#5C5C5C]">
+          Diurutkan dari bukti terbaru yang diverifikasi.
+        </span>
+      </div>
+
+      <div id="evidence-gallery" class="space-y-4">
+        {% if evidences | length == 0 %}
+        <div id="evidence-empty-placeholder" class="p-6 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-center">
+          <div class="text-sm font-semibold text-[#1A1A1A] mb-1">Belum Ada Bukti Visual Warga</div>
+          <p class="text-xs text-[#5C5C5C] max-w-sm mx-auto">
+            Gunakan formulir di atas untuk mengunggah foto lapangan pertama. Sistem akan memverifikasi hash, waktu, dan mendeteksi kondisi jalan secara otomatis.
+          </p>
+        </div>
+        {% else %}
+        {% for ev in evidences %}
+        <div class="p-4 sm:p-5 bg-white border border-[#D4D2CC] rounded-sm shadow-sm space-y-4">
+          <!-- Header Bukti: Status & Hash -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4D2CC] pb-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-[#1B3A5C]">Bukti #{{ ev.id }}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold {% if ev.metadata_status == 'terverifikasi_spasial_dan_exif' %}bg-emerald-100 text-[#2D7A4F] border border-emerald-300{% elif ev.metadata_status == 'terverifikasi_spasial' %}bg-blue-100 text-[#1B3A5C] border border-blue-300{% elif ev.metadata_status == 'lokasi_jauh_perlu_tinjauan' %}bg-amber-100 text-amber-900 border border-amber-300{% else %}bg-stone-100 text-stone-700 border border-stone-300{% endif %}">
+                {{ ev.metadata_status | format_label }}
+              </span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-stone-100 text-slate-800 border border-stone-200">
+                Bobot Kepercayaan: {{ (ev.trust_weight * 100) | round | int }}% ({{ ev.trust_weight }})
+              </span>
+            </div>
+            <div class="font-mono text-[11px] text-[#5C5C5C]" title="SHA-256 Lengkap: {{ ev.file_hash_sha256 }}">
+              Hash: {{ ev.file_hash_sha256[:16] }}...
+            </div>
+          </div>
+
+          <!-- Perbandingan Foto Asli vs Foto Anotasi AI YOLOv8 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-[#1B3A5C] uppercase tracking-wider">Foto Asli Warga</div>
+              <div class="border border-[#D4D2CC] rounded-sm overflow-hidden bg-slate-100">
+                <a href="{{ ev.file_path_original }}" target="_blank" rel="noopener noreferrer" title="Buka foto asli resolusi penuh">
+                  <img src="{{ ev.file_path_original }}" alt="Foto Asli Bukti #{{ ev.id }}" class="w-full max-h-64 object-contain mx-auto hover:opacity-95 transition-opacity" loading="lazy">
+                </a>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-[#B8432F] uppercase tracking-wider">Hasil Anotasi AI Vision (YOLOv8)</div>
+              <div class="border border-[#D4D2CC] rounded-sm overflow-hidden bg-slate-100">
+                <a href="{{ ev.file_path_annotated or ev.file_path_original }}" target="_blank" rel="noopener noreferrer" title="Buka hasil deteksi resolusi penuh">
+                  <img src="{{ ev.file_path_annotated or ev.file_path_original }}" alt="Anotasi AI Bukti #{{ ev.id }}" class="w-full max-h-64 object-contain mx-auto hover:opacity-95 transition-opacity" loading="lazy">
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hasil Deteksi & Ringkasan Visual -->
+          <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-xs space-y-1.5">
+            <div class="font-semibold text-[#1B3A5C]">
+              Temuan AI: <span class="font-normal text-[#1A1A1A]">{{ ev.visual_summary or 'Pemindaian visual selesai.' }}</span>
+            </div>
+            {% if ev.reporter_note %}
+            <div class="text-[#5C5C5C]">
+              Catatan Warga: <span class="text-[#1A1A1A] italic">"{{ ev.reporter_note }}"</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Perbandingan Waktu EXIF vs Server & GPS -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-[#5C5C5C] bg-[#F0EFEB] p-2.5 rounded-sm">
+            <div>
+              <span class="font-semibold text-slate-700">Waktu EXIF Foto:</span>
+              <div class="font-mono text-slate-800">{{ ev.exif_capture_timestamp or 'Tidak tersedia di berkas' }}</div>
+            </div>
+            <div>
+              <span class="font-semibold text-slate-700">Waktu Diterima Server:</span>
+              <div class="font-mono text-slate-800">{{ ev.server_received_timestamp | format_datetime }}</div>
+            </div>
+            <div>
+              <span class="font-semibold text-slate-700">Koordinat Bukti:</span>
+              <div class="font-mono text-slate-800">
+                {% if ev.gps_latitude and ev.gps_longitude %}
+                {{ ev.gps_latitude | round(5) }}, {{ ev.gps_longitude | round(5) }}
+                {% else %}
+                Tidak disertakan
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Riwayat Perubahan Versi Anggaran -->
+  <section aria-labelledby="heading-versi" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-2 mb-4">
+      <h2 id="heading-versi" class="font-serif font-bold text-base sm:text-lg text-[#1B3A5C]">
+        Riwayat Perubahan Versi Anggaran
+      </h2>
+      <p class="text-xs text-[#5C5C5C]">
+        Pencatatan setiap pergeseran nilai atau jadwal antarpenarikan data resmi.
+      </p>
+    </div>
+
+    <div class="space-y-3">
+      {% for v in budget_versions %}
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-xs">
+        <div class="flex items-center justify-between font-semibold mb-1">
+          <span class="text-[#1B3A5C]">Versi {{ v.version_number }}</span>
+          <span class="text-[#5C5C5C] font-mono text-[11px]">{{ v.recorded_at | format_datetime }}</span>
+        </div>
+        <div class="font-bold text-slate-800 mb-1">
+          Pagu: {{ v.budget_ceiling | format_rupiah }}
+        </div>
+        <div class="text-[#5C5C5C]">
+          {{ v.change_summary or 'Sinkronisasi awal dari portal SiRUP LKPP' }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Form Fungsional: Laporkan Kesalahan Data & Log Koreksi Warga -->
+  <section aria-labelledby="heading-koreksi" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-3 mb-6">
+      <h2 id="heading-koreksi" class="font-serif font-bold text-lg sm:text-xl text-[#1B3A5C]">
+        Partisipasi Publik: Laporkan Kesalahan Data Proyek
+      </h2>
+      <p class="text-xs text-[#5C5C5C] mt-0.5">
+        Warga berhak mengoreksi kekeliruan lokasi, nama ruas, atau spesifikasi. Laporan koreksi warga tidak mengubah data resmi SiRUP maupun skor anomali secara otomatis, melainkan disimpan terpisah dalam Audit Log terbuka berstatus <strong>Menunggu Verifikasi</strong> sebagai hak jawab dan masukan publik tanpa penyuntingan sepihak.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <!-- Formulir Koreksi -->
+      <form id="form-correction" class="space-y-4">
+        <div id="correction-feedback" class="hidden"></div>
+
+        <div class="relative custom-dropdown-container">
+          <label id="label-correction-type" for="btn-correction-type" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+            Jenis Koreksi Data <span class="text-red-600">*</span>
+          </label>
+          <input type="hidden" name="correction_type" id="correction_type" value="Koreksi Lokasi Geografis">
+          <button
+            type="button"
+            id="btn-correction-type"
+            class="custom-dropdown-btn tap-target w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] hover:bg-white focus:bg-white focus:border-[#1B3A5C] min-h-[44px] flex items-center justify-between text-left"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="label-correction-type btn-correction-type"
+          >
+            <span class="custom-dropdown-label truncate text-[#1A1A1A] pr-1">
+              Koreksi Lokasi Geografis (Kecamatan / Desa / Ruas)
+            </span>
+            <svg class="w-4 h-4 text-[#5A5A5A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            id="menu-correction-type"
+            class="custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D4D2CC] rounded-sm shadow-lg max-h-60 overflow-y-auto z-[1000] p-1 w-full max-w-full"
+            role="listbox"
+            aria-labelledby="label-correction-type"
+          >
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors bg-blue-50 text-[#1B3A5C] font-semibold"
+              role="option"
+              data-value="Koreksi Lokasi Geografis"
+              tabindex="0"
+            >
+              Koreksi Lokasi Geografis (Kecamatan / Desa / Ruas)
+            </div>
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors"
+              role="option"
+              data-value="Perubahan Status Pekerjaan Lapangan"
+              tabindex="0"
+            >
+              Perubahan Status Pekerjaan Lapangan (Sedang Dikerjakan / Selesai)
+            </div>
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors"
+              role="option"
+              data-value="Perbedaan Nilai Pagu atau Jadwal Kontrak"
+              tabindex="0"
+            >
+              Perbedaan Nilai Pagu atau Jadwal Kontrak Resmi
+            </div>
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors"
+              role="option"
+              data-value="Lainnya"
+              tabindex="0"
+            >
+              Lainnya
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="description" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+            Keterangan Detail Koreksi <span class="text-red-600">*</span>
+          </label>
+          <textarea
+            id="description"
+            name="description"
+            rows="3"
+            required
+            minlength="5"
+            placeholder="Tuliskan temuan atau koreksi faktual Anda terhadap data paket pengadaan ini..."
+            class="w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] focus:bg-white focus:border-[#1B3A5C]"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="reference_note" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+            Tautan atau Referensi Pendukung (Opsional)
+          </label>
+          <input
+            type="text"
+            id="reference_note"
+            name="reference_note"
+            placeholder="URL berita lokal, SK bupati, atau nomor dokumen pengadaan resmi..."
+            class="w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] focus:bg-white focus:border-[#1B3A5C] min-h-[44px]"
+          >
+        </div>
+
+        <button
+          type="submit"
+          class="tap-target w-full sm:w-auto px-5 py-2.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm"
+        >
+          Kirim Laporan Koreksi ke Audit Log
+        </button>
+      </form>
+
+      <!-- Daftar Koreksi Warga yang Telah Masuk -->
+      <div>
+        <div class="text-xs font-bold text-[#1B3A5C] uppercase tracking-wider mb-3">
+          Daftar Koreksi Warga Terdaftar ({{ data_corrections | length }})
+        </div>
+
+        <div id="corrections-container" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+          {% if data_corrections | length == 0 %}
+          <div class="empty-corrections-placeholder p-4 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-center text-xs text-[#5C5C5C]">
+            Belum ada laporan koreksi data yang diajukan warga untuk proyek ini.
+          </div>
+          {% else %}
+          {% for c in data_corrections %}
+          <div class="p-4 bg-white border border-[#D4D2CC] rounded-sm">
+            <div class="flex items-center justify-between mb-1 text-xs">
+              <span class="font-bold text-[#1B3A5C]">{{ c.correction_type }}</span>
+              <span class="text-[#5C5C5C] text-[11px] font-mono">{{ c.created_at | format_datetime }}</span>
+            </div>
+            <p class="text-xs text-[#1A1A1A] leading-relaxed mb-1">{{ c.description }}</p>
+            {% if c.reference_note %}
+            <div class="text-[11px] text-[#5C5C5C]">Referensi: {{ c.reference_note }}</div>
+            {% endif %}
+            <div class="mt-2 text-[11px] text-[#2D7A4F] font-semibold">Status: Dicatat dalam Audit Log Publik</div>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Log Audit Khusus Proyek Ini -->
+  <section aria-labelledby="heading-audit-proyek" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-3 mb-4">
+      <h2 id="heading-audit-proyek" class="font-serif font-bold text-base sm:text-lg text-[#1B3A5C]">
+        Catatan Audit Terbuka Khusus Proyek Ini
+      </h2>
+      <p class="text-xs text-[#5C5C5C]">
+        Seluruh jejak historis pemrosesan data resmi dan penilaian anomali paket RUP {{ project.kode_rup }}.
+      </p>
+    </div>
+
+    <!-- Tampilan Desktop (Tabel) -->
+    <div class="hidden sm:block overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b-2 border-[#1B3A5C] bg-[#FAFAF8]">
+            <th class="py-2.5 px-3 font-semibold text-[#1A1A1A]">Waktu (WIB)</th>
+            <th class="py-2.5 px-3 font-semibold text-[#1A1A1A]">Jenis Peristiwa</th>
+            <th class="py-2.5 px-3 font-semibold text-[#1A1A1A]">Ringkasan Aktivitas</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#D4D2CC]">
+          {% for log in audit_logs %}
+          <tr class="hover:bg-[#FAFAF8]">
+            <td class="py-2 px-3 font-mono text-[11px] text-[#5C5C5C] whitespace-nowrap">
+              {{ log.created_at | format_datetime }}
+            </td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-100 text-[#1B3A5C] border border-slate-300">
+                {{ log.event_type | format_label }}
+              </span>
+            </td>
+            <td class="py-2 px-3 text-[#1A1A1A]">
+              {{ log.summary }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tampilan Ponsel (Daftar Kartu Vertikal Rapi Bebas Scroll Horizontal) -->
+    <div class="block sm:hidden space-y-3">
+      {% for log in audit_logs %}
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1.5 text-xs">
+        <div class="flex flex-col items-start gap-1.5">
+          <span class="inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-100 text-[#1B3A5C] border border-slate-300 whitespace-nowrap">
+            {{ log.event_type | format_label }}
+          </span>
+          <span class="font-mono text-[11px] text-[#5C5C5C] whitespace-nowrap">
+            {{ log.created_at | format_datetime_ringkas }}
+          </span>
+        </div>
+        <p class="text-[#1A1A1A] leading-relaxed break-words [overflow-wrap:anywhere]">
+          {{ log.summary }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 1. Inisialisasi Mini Map jika koordinat ada
+    {% if project.latitude and project.longitude %}
+    initDetailMiniMap('detail-mini-map', {{ project.latitude }}, {{ project.longitude }}, "{{ project.project_name | escape }}");
+    {% endif %}
+
+    // 2. Inisialisasi Form Koreksi Data Warga
+    initCorrectionForm('form-correction', 'correction-feedback', 'corrections-container', '{{ project.kode_rup }}');
+
+    // 3. Inisialisasi Form Unggah Bukti Lapangan Warga & AI Vision
+    initEvidenceForm('form-evidence', 'evidence-feedback', '{{ project.kode_rup }}');
+  });
+</script>
+{% endblock %}

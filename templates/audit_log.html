@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log Publik Terbuka - Anomali Anggaran{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header Halaman Audit Log -->
+  <section aria-labelledby="heading-audit-log" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="newspaper-divider pt-1 border-t-2 border-[#1B3A5C]">
+      <h1 id="heading-audit-log" class="font-serif font-bold text-xl sm:text-2xl text-[#1B3A5C]">
+        Audit Log Publik Terbuka
+      </h1>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1 leading-relaxed">
+        Pencatatan terbuka seluruh aktivitas penarikan data resmi SiRUP LKPP, perubahan versi anggaran, kalkulasi skor anomali, dan koreksi warga secara kronologis tanpa sensor sepihak.
+      </p>
+    </div>
+
+    <!-- Filter Jenis Peristiwa (Custom Accessible Dropdown dengan Auto-Wrap Teks) -->
+    <div class="mt-6 pt-4 border-t border-[#D4D2CC]">
+      <form method="GET" action="/audit-log" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div class="flex-grow max-w-md relative custom-dropdown-container">
+          <label id="label-event-type" for="btn-event-type" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+            Saring Berdasarkan Jenis Peristiwa
+          </label>
+          <input type="hidden" name="event_type" id="event-type-hidden" value="{{ selected_event_type or '' }}">
+          <button
+            type="button"
+            id="btn-event-type"
+            class="custom-dropdown-btn tap-target w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] hover:bg-white focus:bg-white focus:border-[#1B3A5C] min-h-[44px] flex items-center justify-between text-left"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="label-event-type btn-event-type"
+          >
+            <span class="custom-dropdown-label truncate text-[#1A1A1A] pr-1">
+              {% if selected_event_type %}
+                {{ selected_event_type | format_label }}
+              {% else %}
+                Semua Jenis Peristiwa ({{ total_records }} Catatan)
+              {% endif %}
+            </span>
+            <svg class="w-4 h-4 text-[#5A5A5A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            id="menu-event-type"
+            class="custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D4D2CC] rounded-sm shadow-lg max-h-60 overflow-y-auto z-[1000] p-1 w-full max-w-full"
+            role="listbox"
+            aria-labelledby="label-event-type"
+          >
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if not selected_event_type %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+              role="option"
+              data-value=""
+              tabindex="0"
+            >
+              Semua Jenis Peristiwa ({{ total_records }} Catatan)
+            </div>
+            {% for et in event_types %}
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if selected_event_type == et %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+              role="option"
+              data-value="{{ et }}"
+              tabindex="0"
+            >
+              {{ et | format_label }}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="submit"
+            class="tap-target px-4 py-2 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm min-h-[44px]"
+          >
+            Terapkan Saringan
+          </button>
+          {% if selected_event_type %}
+          <a
+            href="/audit-log"
+            class="tap-target px-3 py-2 bg-stone-200 hover:bg-stone-300 text-[#1A1A1A] text-xs font-semibold rounded-sm min-h-[44px] flex items-center"
+          >
+            Reset
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Panel Status Siklus Otomatisasi 24 Jam & Antrean Komputasi Cerdas -->
+  <section aria-labelledby="heading-siklus-24h" class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-6 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#D4D2CC] pb-3 mb-4">
+      <div>
+        <h2 id="heading-siklus-24h" class="font-serif font-bold text-base sm:text-lg text-[#1B3A5C]">
+          Siklus Otomatisasi 24 Jam & Antrean Komputasi Cerdas
+        </h2>
+        <p class="text-xs text-[#5C5C5C] mt-0.5">
+          Sistem beroperasi otomatis 3 kali sehari (Asia/Jakarta) dengan prioritas komputasi pada proyek anomali dan bukti foto warga baru.
+        </p>
+      </div>
+
+      <!-- Indikator Status Otomatisasi & Jam Digital Real-Time WIB -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAFAF8] border border-[#D4D2CC] rounded text-xs font-mono font-bold text-[#1B3A5C]" title="Jam Digital Waktu Indonesia Barat (Server Sync)">
+          <span class="text-[#5C5C5C] font-sans text-[11px] font-normal">Jam Server:</span>
+          <span id="telemetry-clock">--:--:-- WIB</span>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-300 rounded text-xs font-semibold text-[#2D7A4F]">
+          <span class="w-2 h-2 rounded-full bg-[#2D7A4F] animate-pulse"></span>
+          Mesin Otomatis Aktif
+        </span>
+      </div>
+    </div>
+
+    <!-- Live Telemetry: Hitung Mundur & Pita Timeline Progres 24 Jam -->
+    <div class="mb-5 p-3.5 bg-[#F0EFEB] border border-[#D4D2CC] rounded-sm space-y-3">
+      <div class="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-[#1B3A5C]">Hitung Mundur Siklus:</span>
+          <span id="telemetry-next-cycle-name" class="font-mono font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300 whitespace-nowrap">
+            Menghitung...
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-[#1B3A5C]">
+          <span class="text-[#5C5C5C] font-sans font-normal">Sisa Waktu:</span>
+          <span id="telemetry-countdown" class="bg-white px-2 py-0.5 rounded border border-[#D4D2CC] whitespace-nowrap">--j --m --d</span>
+        </div>
+      </div>
+
+      <!-- Pita Timeline Progres 24 Jam -->
+      <div class="space-y-1.5 pt-1">
+        <div class="flex items-center justify-between text-[11px] text-[#5C5C5C] font-mono">
+          <span>00:00</span>
+          <span class="font-semibold text-[#1B3A5C]">07:00 <span class="hidden md:inline">(DATA_SYNC)</span></span>
+          <span class="font-semibold text-[#B8432F]">12:00 <span class="hidden md:inline">(EVIDENCE_CHECK)</span></span>
+          <span class="font-semibold text-[#2D7A4F]">21:00 <span class="hidden md:inline">(DEEP_ANALYSIS)</span></span>
+          <span>24:00</span>
+        </div>
+
+        <!-- Track & Progress Bar -->
+        <div class="relative w-full h-3 bg-stone-200 rounded-full overflow-hidden border border-[#D4D2CC]">
+          <div id="telemetry-progress-bar" class="h-full bg-[#1B3A5C] transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiga Titik Jadwal 24 Jam dengan Penjelasan Bahasa Awam & Status Dinamis -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- 07:00 WIB DATA_SYNC -->
+      <div id="card-cycle-07" class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-[#1B3A5C] mb-1">
+            <span>07:00 WIB</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-[#1B3A5C] font-mono font-bold">DATA_SYNC</span>
+          </div>
+          <div class="text-xs font-semibold text-[#1A1A1A]">Pembaruan Data SiRUP</div>
+          <div class="text-[11px] text-[#5C5C5C] mt-1 leading-snug">
+            Sinkronisasi paket jalan pemda dari SiRUP LKPP & pemetaan koordinat OSM.
+          </div>
+          <!-- Penjelasan Awam -->
+          <div class="mt-2 pt-1.5 border-t border-[#D4D2CC]/70 text-[11px] text-[#1A1A1A] leading-relaxed">
+            <span class="font-semibold text-[#1B3A5C]">Artinya:</span> Mesin menarik daftar proyek jalan baru dari server resmi LKPP dan memetakan koordinat lokasinya.
+          </div>
+        </div>
+        <!-- Status Dinamis -->
+        <div class="mt-3 pt-2 border-t border-[#D4D2CC]/60 flex items-center justify-between">
+          <span class="text-[10px] font-semibold text-[#5C5C5C]">Status Hari Ini:</span>
+          <span id="badge-status-07" class="text-[10px] font-mono px-2 py-0.5 rounded border bg-stone-100 text-stone-600 border-stone-300">
+            Terjadwal
+          </span>
+        </div>
+      </div>
+
+      <!-- 12:00 WIB EVIDENCE_CHECK -->
+      <div id="card-cycle-12" class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-[#B8432F] mb-1">
+            <span>12:00 WIB</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-[#B8432F] font-mono font-bold">EVIDENCE_CHECK</span>
+          </div>
+          <div class="text-xs font-semibold text-[#1A1A1A]">Verifikasi Bukti Warga</div>
+          <div class="text-[11px] text-[#5C5C5C] mt-1 leading-snug">
+            Validasi foto baru, hash SHA-256, EXIF, dan pemindaian AI Vision YOLOv8.
+          </div>
+          <!-- Penjelasan Awam -->
+          <div class="mt-2 pt-1.5 border-t border-[#D4D2CC]/70 text-[11px] text-[#1A1A1A] leading-relaxed">
+            <span class="font-semibold text-[#B8432F]">Artinya:</span> Foto lapangan kiriman warga diperiksa keaslian metadata EXIF & hash SHA-256, lalu dipindai AI YOLOv8 untuk mendeteksi alat berat atau kerusakan jalan.
+          </div>
+        </div>
+        <!-- Status Dinamis -->
+        <div class="mt-3 pt-2 border-t border-[#D4D2CC]/60 flex items-center justify-between">
+          <span class="text-[10px] font-semibold text-[#5C5C5C]">Status Hari Ini:</span>
+          <span id="badge-status-12" class="text-[10px] font-mono px-2 py-0.5 rounded border bg-stone-100 text-stone-600 border-stone-300">
+            Terjadwal
+          </span>
+        </div>
+      </div>
+
+      <!-- 21:00 WIB DEEP_ANALYSIS -->
+      <div id="card-cycle-21" class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-[#2D7A4F] mb-1">
+            <span>21:00 WIB</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-[#2D7A4F] font-mono font-bold">DEEP_ANALYSIS</span>
+          </div>
+          <div class="text-xs font-semibold text-[#1A1A1A]">Analisis Mendalam 5 Indikator</div>
+          <div class="text-[11px] text-[#5C5C5C] mt-1 leading-snug">
+            Kalkulasi ulang skor anomali antrean prioritas tinggi lalu pemantauan pasif.
+          </div>
+          <!-- Penjelasan Awam -->
+          <div class="mt-2 pt-1.5 border-t border-[#D4D2CC]/70 text-[11px] text-[#1A1A1A] leading-relaxed">
+            <span class="font-semibold text-[#2D7A4F]">Artinya:</span> Menghubungkan alokasi anggaran, tenggat waktu, dan temuan visual AI untuk menghitung ulang skor anomali proyek secara otomatis.
+          </div>
+        </div>
+        <!-- Status Dinamis -->
+        <div class="mt-3 pt-2 border-t border-[#D4D2CC]/60 flex items-center justify-between">
+          <span class="text-[10px] font-semibold text-[#5C5C5C]">Status Hari Ini:</span>
+          <span id="badge-status-21" class="text-[10px] font-mono px-2 py-0.5 rounded border bg-stone-100 text-stone-600 border-stone-300">
+            Terjadwal
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kotak Edukasi: Bagaimana Antrean Komputasi Cerdas Bekerja? -->
+    <div class="mt-4 p-3.5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-xs space-y-1.5">
+      <div class="font-serif font-bold text-xs sm:text-sm text-[#1B3A5C] flex items-center gap-1.5">
+        <span>Bagaimana Antrean Komputasi Cerdas Bekerja?</span>
+      </div>
+      <p class="text-[#5C5C5C] leading-relaxed">
+        Server tidak menghabiskan daya komputasi pada proyek yang datanya tidak berubah. Proyek dengan indikasi anomali awal, proyek mendekati tenggat kontrak, atau proyek yang baru menerima bukti foto warga secara otomatis dipindahkan ke <strong>Prioritas Komputasi Tinggi</strong> untuk dianalisis lebih dahulu. Proyek lainnya tetap dipantau secara pasif sehingga sistem berjalan hemat daya dan cepat.
+      </p>
+    </div>
+
+    <!-- Ringkasan Status Antrean Cerdas -->
+    <div class="mt-4 pt-3 border-t border-[#D4D2CC] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-3 text-xs text-[#5C5C5C]">
+      <div>
+        Prioritas Komputasi Tinggi: <strong class="text-amber-800">{{ system_status.priority_queue.high_priority_count if system_status else 0 }} paket</strong>
+      </div>
+      <div>
+        Pemantauan Pasif: <strong class="text-slate-800">{{ system_status.priority_queue.passive_monitoring_count if system_status else 0 }} paket</strong>
+      </div>
+      <div>
+        Total Bukti Foto: <strong class="text-slate-800">{{ system_status.priority_queue.total_evidences if system_status else 0 }} berkas</strong>
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        Status Penjadwal: <span class="font-semibold text-[#2D7A4F]">Aktif (Asia/Jakarta)</span>
+      </div>
+    </div>
+
+    <!-- Catatan Kebijakan Retensi Data -->
+    <div class="mt-3 p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm text-[11px] text-[#5C5C5C] leading-relaxed">
+      <strong class="text-[#1B3A5C]">Kebijakan Retensi Data:</strong> Seluruh data anggaran, catatan audit, skor anomali, dan hash kriptografi SHA-256 disimpan permanen demi transparansi publik, sedangkan salinan berkas foto dikompresi otomatis ke resolusi maksimal 1280px agar ringan dan cepat diakses masyarakat.
+    </div>
+  </section>
+
+  <!-- Daftar Log Audit Terbuka (Tampilan Responsif: Tabel Desktop, Kartu Mobile) -->
+  <section aria-label="Daftar Log Audit Terbuka" class="bg-white border border-[#D4D2CC] rounded-sm shadow-sm overflow-hidden">
+    <!-- Tampilan Desktop (Tabel Pas 100% Lebar Kontainer Tanpa Scroll Horizontal) -->
+    <div class="hidden sm:block w-full">
+      <table class="w-full table-fixed text-left text-xs border-collapse">
+        <colgroup>
+          <col class="w-[6%]">
+          <col class="w-[18%]">
+          <col class="w-[21%]">
+          <col class="w-[22%]">
+          <col class="w-[25%]">
+          <col class="w-[8%]">
+        </colgroup>
+        <thead>
+          <tr class="bg-[#F0EFEB] border-b-2 border-[#1B3A5C] text-[#1A1A1A]">
+            <th class="py-3 px-3 font-semibold">#</th>
+            <th class="py-3 px-3 font-semibold">Waktu (WIB)</th>
+            <th class="py-3 px-3 font-semibold">Jenis Peristiwa</th>
+            <th class="py-3 px-3 font-semibold">Terkait Proyek</th>
+            <th class="py-3 px-3 font-semibold">Ringkasan Aktivitas</th>
+            <th class="py-3 px-3 font-semibold">Rincian</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#D4D2CC]">
+          {% if logs | length == 0 %}
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-[#5C5C5C]">
+              Tidak ada catatan audit log yang sesuai dengan filter yang dipilih.
+            </td>
+          </tr>
+          {% else %}
+          {% for log in logs %}
+          <tr class="hover:bg-[#FAFAF8] align-top">
+            <!-- ID Log -->
+            <td class="py-3 px-3 font-mono text-[11px] text-slate-500 break-words whitespace-normal">
+              #{{ log.id }}
+            </td>
+
+            <!-- Waktu WIB Ringkas -->
+            <td class="py-3 px-3 font-mono text-[11px] text-[#5C5C5C] break-words whitespace-normal leading-snug">
+              {{ log.created_at | format_datetime_ringkas }}
+            </td>
+
+            <!-- Jenis Peristiwa -->
+            <td class="py-3 px-3 break-words whitespace-normal">
+              <span class="inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded break-words whitespace-normal {% if log.event_type == 'CITIZEN_CORRECTION_SUBMITTED' or log.event_type == 'EVIDENCE_SUBMITTED' %}bg-amber-100 text-amber-900 border border-amber-300{% elif log.event_type == 'SYNC_NEW_PROJECT' or log.event_type == 'AI_VISION_ANALYZED' %}bg-blue-100 text-[#1B3A5C] border border-blue-300{% elif log.event_type == 'VERSION_CHANGE' or log.event_type == 'SYNC_VERSION_CHANGE' %}bg-red-100 text-[#B8432F] border border-red-300{% else %}bg-stone-100 text-stone-700 border border-stone-300{% endif %}">
+                {{ log.event_type | format_label }}
+              </span>
+            </td>
+
+            <!-- Proyek Terkait -->
+            <td class="py-3 px-3 break-words whitespace-normal leading-snug">
+              {% if log.kode_rup %}
+              <a href="/proyek/{{ log.kode_rup }}" class="font-mono font-bold text-[#1B3A5C] hover:underline block break-words" title="{{ log.project_name }}">
+                RUP {{ log.kode_rup }}
+              </a>
+              <div class="text-[11px] text-[#5C5C5C] break-words whitespace-normal mt-0.5 line-clamp-2" title="{{ log.project_name }}">{{ log.project_name }}</div>
+              {% else %}
+              <span class="text-[#5C5C5C] italic">Sistem Umum</span>
+              {% endif %}
+            </td>
+
+            <!-- Ringkasan Aktivitas -->
+            <td class="py-3 px-3 text-[#1A1A1A] leading-relaxed break-words whitespace-normal">
+              {{ log.summary }}
+            </td>
+
+            <!-- Rincian Data -->
+            <td class="py-3 px-3 break-words whitespace-normal">
+              {% if log.details %}
+              <button
+                type="button"
+                class="btn-view-json tap-target text-[11px] font-semibold text-[#1B3A5C] hover:text-[#12273e] hover:underline cursor-pointer inline-flex items-center gap-1"
+                data-log-id="{{ log.id }}"
+                data-event-type="{{ log.event_type | format_label }}"
+              >
+                Lihat JSON
+              </button>
+              <script type="application/json" id="audit-json-{{ log.id }}">{{ log.details | tojson }}</script>
+              {% else %}
+              <span class="text-slate-400 text-[11px]">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tampilan Layar HP (Kartu Vertikal Rapi Bebas Overflow Horisontal) -->
+    <div class="block sm:hidden p-3 space-y-3">
+      {% if logs | length == 0 %}
+      <div class="p-6 text-center text-xs text-[#5C5C5C]">
+        Tidak ada catatan audit log yang sesuai dengan filter.
+      </div>
+      {% else %}
+      {% for log in logs %}
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-2 text-xs">
+        <div class="flex items-center justify-between text-[11px] border-b border-[#D4D2CC]/60 pb-1.5">
+          <span class="font-mono text-slate-500 font-semibold">#{{ log.id }}</span>
+          <span class="font-mono text-[#5C5C5C]">{{ log.created_at | format_datetime_ringkas }}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded {% if log.event_type == 'CITIZEN_CORRECTION_SUBMITTED' or log.event_type == 'EVIDENCE_SUBMITTED' %}bg-amber-100 text-amber-900 border border-amber-300{% elif log.event_type == 'SYNC_NEW_PROJECT' or log.event_type == 'AI_VISION_ANALYZED' %}bg-blue-100 text-[#1B3A5C] border border-blue-300{% elif log.event_type == 'VERSION_CHANGE' %}bg-red-100 text-[#B8432F] border border-red-300{% else %}bg-stone-100 text-stone-700 border border-stone-300{% endif %}">
+            {{ log.event_type | format_label }}
+          </span>
+          {% if log.kode_rup %}
+          <a href="/proyek/{{ log.kode_rup }}" class="font-mono font-bold text-[#1B3A5C] hover:underline">
+            RUP {{ log.kode_rup }}
+          </a>
+          {% endif %}
+        </div>
+
+        {% if log.project_name %}
+        <div class="text-[11px] text-[#5C5C5C] font-semibold break-words [overflow-wrap:anywhere]">{{ log.project_name }}</div>
+        {% endif %}
+
+        <p class="text-[#1A1A1A] leading-relaxed break-words [overflow-wrap:anywhere]">
+          {{ log.summary }}
+        </p>
+
+        {% if log.details %}
+        <div class="pt-1.5 border-t border-[#D4D2CC]/60 flex items-center justify-between">
+          <button
+            type="button"
+            class="btn-view-json tap-target text-[11px] font-semibold text-[#1B3A5C] hover:text-[#12273e] hover:underline cursor-pointer inline-flex items-center gap-1"
+            data-log-id="{{ log.id }}"
+            data-event-type="{{ log.event_type | format_label }}"
+          >
+            Lihat Rincian JSON &rarr;
+          </button>
+          <script type="application/json" id="audit-json-mob-{{ log.id }}">{{ log.details | tojson }}</script>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Modal Dialog Rincian JSON Audit Log -->
+  <div id="json-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="bg-white border border-[#D4D2CC] rounded-sm shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="flex items-center justify-between px-4 py-3 bg-[#FAFAF8] border-b border-[#D4D2CC]">
+        <div class="flex items-center gap-2">
+          <span class="font-serif font-bold text-sm sm:text-base text-[#1B3A5C]" id="json-modal-title">
+            Rincian Data Log Audit
+          </span>
+          <span id="json-modal-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-[#1B3A5C] border border-slate-300"></span>
+        </div>
+        <button
+          type="button"
+          id="btn-close-json-modal"
+          class="tap-target text-slate-500 hover:text-slate-800 p-1.5 rounded hover:bg-slate-100 transition-colors"
+          aria-label="Tutup dialog"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Isi Konten Modal -->
+      <div class="p-4 overflow-y-auto flex-1 bg-slate-50">
+        <pre id="json-modal-pre" class="p-3 bg-white border border-[#D4D2CC] rounded-sm text-xs font-mono text-slate-800 overflow-x-auto whitespace-pre-wrap leading-relaxed select-all"></pre>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="px-4 py-2.5 bg-[#FAFAF8] border-t border-[#D4D2CC] flex items-center justify-end">
+        <button
+          type="button"
+          id="btn-close-json-modal-footer"
+          class="tap-target px-4 py-1.5 bg-stone-200 hover:bg-stone-300 text-[#1A1A1A] text-xs font-semibold rounded-sm transition-colors"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      initCustomDropdowns();
+    } catch (err) {
+      console.error('Error initCustomDropdowns:', err);
+    }
+
+    try {
+      initSchedulerTelemetry();
+    } catch (err) {
+      console.error('Error initSchedulerTelemetry:', err);
+    }
+
+    try {
+      initJsonModal();
+    } catch (err) {
+      console.error('Error initJsonModal:', err);
+    }
+  });
+</script>
+{% endblock %}

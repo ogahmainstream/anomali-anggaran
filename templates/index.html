@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda - Umpan Proyek & Peta Sebaran{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Ringkasan Fakta Nyata & Pemilih Wilayah Nasional -->
+  <section aria-labelledby="heading-ringkasan" class="bg-white border border-[#D4D2CC] rounded-sm p-4 sm:p-6 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 newspaper-divider pt-1 border-t-2 border-[#1B3A5C]">
+      <div>
+        <h1 id="heading-ringkasan" class="font-serif font-bold text-xl sm:text-2xl text-[#1B3A5C]">
+          {% if selected_region_info %}
+          Pemantauan Transparansi Proyek Publik {{ selected_region_info.region }}
+          {% else %}
+          Pemantauan Transparansi Proyek Publik Indonesia
+          {% endif %}
+        </h1>
+        <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1">
+          Data resmi rencana umum pengadaan pemerintah tahun anggaran {{ TARGET_FISCAL_YEAR }} yang dipindai berkala dari SiRUP LKPP.
+        </p>
+      </div>
+
+      <!-- Pemilih Wilayah Pantauan (Custom Accessible Dropdown) -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="relative custom-dropdown-container min-w-[220px]">
+          <label id="label-select-region" for="btn-select-region" class="sr-only">Pilih Wilayah Pantauan</label>
+          <input type="hidden" id="select-region" name="region_nav" value="{{ selected_klpd_id or '' }}">
+          <button
+            type="button"
+            id="btn-select-region"
+            class="custom-dropdown-btn tap-target w-full px-3 py-2 text-xs sm:text-sm font-semibold border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] hover:bg-white focus:bg-white focus:border-[#1B3A5C] min-h-[44px] flex items-center justify-between text-left"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="label-select-region btn-select-region"
+          >
+            <span class="custom-dropdown-label truncate text-[#1A1A1A] pr-1">
+              {% if selected_klpd_id %}
+                {% for r in available_regions %}{% if r.klpd_id == selected_klpd_id %}{{ r.region }} ({{ r.project_count }}){% endif %}{% endfor %}
+              {% else %}
+                Semua Wilayah Terpantau
+              {% endif %}
+            </span>
+            <svg class="w-4 h-4 text-[#5A5A5A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div
+            id="menu-select-region"
+            class="custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D4D2CC] rounded-sm shadow-lg max-h-60 overflow-y-auto z-[1000] p-1 w-full max-w-full"
+            role="listbox"
+            aria-labelledby="label-select-region"
+          >
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if not selected_klpd_id %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+              role="option"
+              data-value=""
+              tabindex="0"
+            >
+              Semua Wilayah Terpantau
+            </div>
+            {% for r in available_regions %}
+            <div
+              class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if selected_klpd_id == r.klpd_id %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+              role="option"
+              data-value="{{ r.klpd_id }}"
+              tabindex="0"
+            >
+              {{ r.region }} ({{ r.project_count }})
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pita Cakupan Transparansi MVP v1.0 & Rencana Pengembangan -->
+    <div class="mt-4 p-3 sm:p-4 bg-[#F0EFEB] border border-[#D4D2CC] rounded-sm text-xs text-[#1A1A1A] space-y-1.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-[#D4D2CC] pb-1.5">
+        <span class="font-bold text-[#1B3A5C]">Cakupan Pemantauan MVP v1.0</span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1B3A5C]/10 text-[#1B3A5C] border border-[#1B3A5C]/20 self-start sm:self-auto">Tahap Percontohan</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-[11px] sm:text-xs">
+        <div>
+          <span class="font-semibold text-[#1B3A5C]">Cakupan Percontohan (MVP v1.0):</span>
+          <span class="text-[#5C5C5C]"> Sektor infrastruktur jalan pada 5 wilayah percontohan Jawa Barat (Kabupaten Kuningan, Bandung, Cirebon, Garut, & Tasikmalaya) dengan AI Vision pendeteksi kerusakan jalan dan alat berat.</span>
+        </div>
+        <div>
+          <span class="font-semibold text-slate-700">Visi Pengembangan (v2.0+):</span>
+          <span class="text-[#5C5C5C]"> Ekspansi cakupan wilayah menuju skala nasional (seluruh Indonesia), perluasan sektor publik (jembatan, drainase, gedung sekolah, rumah sakit), serta pengayaan modul analisis lanjutan.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edukasi Ramah Awam: Sumber Data SiRUP LKPP & Cara Kerja Sistem (Collapsible Tertutup Default) -->
+    <details class="group mt-4 bg-white border border-[#D4D2CC] rounded-sm shadow-sm overflow-hidden">
+      <summary class="cursor-pointer p-3 sm:p-4 bg-[#FAFAF8] hover:bg-[#F0EFEB] transition-colors font-serif font-bold text-xs sm:text-sm text-[#1B3A5C] flex items-center justify-between gap-2 min-h-[44px]">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-full bg-[#1B3A5C] text-white text-xs font-sans font-bold">?</span>
+          <span>Baru Mengenal Portal Ini? Pelajari Sumber Data (SiRUP LKPP) & Cara Kerja Sistem</span>
+        </div>
+        <svg class="w-4 h-4 text-[#5A5A5A] shrink-0 group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </summary>
+
+      <div class="p-4 sm:p-5 border-t border-[#D4D2CC] space-y-5 text-xs text-[#1A1A1A] bg-white leading-relaxed">
+        <!-- Dua Kolom: Apa Itu SiRUP & Kenapa Diambil Dari Sana -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1.5">
+            <h4 class="font-serif font-bold text-xs sm:text-sm text-[#1B3A5C]">Apa Itu SiRUP LKPP?</h4>
+            <p class="text-[#5C5C5C]">
+              SiRUP adalah <strong>Sistem Informasi Rencana Umum Pengadaan</strong> resmi milik Pemerintah Republik Indonesia yang dikelola langsung oleh <strong>LKPP</strong> (Lembaga Kebijakan Pengadaan Barang/Jasa Pemerintah). Seluruh kementerian, lembaga, dan pemerintah daerah wajib mencatatkan rencana belanja publik mereka di sistem ini.
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1.5">
+            <h4 class="font-serif font-bold text-xs sm:text-sm text-[#1B3A5C]">Kenapa Data Diambil dari Sana?</h4>
+            <p class="text-[#5C5C5C]">
+              Karena secara hukum (Perpres Pengadaan), setiap instansi pemerintah wajib memublikasikan rencana paket anggaran secara terbuka kepada masyarakat. Seluruh data di portal ini ditarik 100% dari sumber resmi, legal, bebas manipulasi sepihak, dan dapat diverifikasi langsung oleh warga negara.
+            </p>
+          </div>
+        </div>
+
+        <!-- Kamus Singkat Warga Awam -->
+        <div class="p-3.5 bg-[#F0EFEB] border border-[#D4D2CC] rounded-sm space-y-2">
+          <h4 class="font-serif font-bold text-xs sm:text-sm text-[#1B3A5C]">Kamus Singkat Istilah Pengadaan:</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] sm:text-xs">
+            <div class="bg-white p-2.5 rounded-sm border border-[#D4D2CC]">
+              <span class="font-bold text-[#1B3A5C] block mb-0.5">Kode RUP</span>
+              <span class="text-[#5C5C5C]">Nomor identitas unik (seperti nomor KTP resmi) bagi setiap paket proyek di LKPP agar data tidak tertukar.</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-sm border border-[#D4D2CC]">
+              <span class="font-bold text-[#1B3A5C] block mb-0.5">Pagu Anggaran</span>
+              <span class="text-[#5C5C5C]">Batas nilai dana maksimal yang dialokasikan pemerintah daerah dari kas APBD untuk membiayai pengerjaan proyek.</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-sm border border-[#D4D2CC]">
+              <span class="font-bold text-[#B8432F] block mb-0.5">Skor Anomali (0-100)</span>
+              <span class="text-[#5C5C5C]">Indikasi awal ketidaksesuaian data rencana vs kondisi nyata untuk bantuan audit warga, <em>bukan tuduhan hukum</em>.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alur Kerja 3 Langkah -->
+        <div>
+          <h4 class="font-serif font-bold text-xs sm:text-sm text-[#1B3A5C] mb-2.5">Alur Kerja 3 Langkah Portal Anomali Anggaran:</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] sm:text-xs">
+            <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-[#1B3A5C] font-mono font-bold text-[10px]">Langkah 1</span>
+              <div class="font-bold text-[#1A1A1A]">Penarikan Data & Pemetaan</div>
+              <p class="text-[#5C5C5C]">Sistem menarik data paket jalan dari basis data resmi SiRUP LKPP tiap hari dan memetakan koordinat spasial ke peta interaktif.</p>
+            </div>
+            <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-red-100 text-[#B8432F] font-mono font-bold text-[10px]">Langkah 2</span>
+              <div class="font-bold text-[#1A1A1A]">Bukti Warga & AI YOLOv8</div>
+              <p class="text-[#5C5C5C]">Masyarakat mengirim foto kondisi fisik jalan di lapangan. Integritas dijaga dengan SHA-256 & EXIF, lalu dipindai AI Vision pendeteksi kerusakan/alat berat.</p>
+            </div>
+            <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-1">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-[#2D7A4F] font-mono font-bold text-[10px]">Langkah 3</span>
+              <div class="font-bold text-[#1A1A1A]">Skor Anomali Transparan</div>
+              <p class="text-[#5C5C5C]">Menggabungkan 5 indikator (anggaran, tenggat, progres, kesesuaian visual AI, riwayat versi) menjadi nilai 0-100 yang terbuka untuk pengawasan publik.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan Kebijakan Retensi Data -->
+        <div class="p-3 bg-[#F0EFEB] border border-[#D4D2CC] rounded-sm text-[11px] text-[#5C5C5C] leading-relaxed">
+          <strong class="text-[#1B3A5C]">Kebijakan Retensi Data:</strong> Seluruh data anggaran, riwayat audit, skor anomali, dan hash kriptografi SHA-256 disimpan permanen demi transparansi publik, sedangkan salinan berkas foto dikompresi otomatis ke resolusi maksimal 1280px agar ringan dan cepat diakses masyarakat.
+        </div>
+
+        <!-- Tautan ke Halaman Profil Proyek & Tim -->
+        <div class="pt-2 border-t border-[#D4D2CC] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span class="text-[11px] text-[#5C5C5C]">Ingin mempelajari latar belakang inisiatif ini dan tim pengembangnya?</span>
+          <a href="/tentang" class="text-xs font-bold text-[#1B3A5C] hover:text-[#2D7A4F] hover:underline flex items-center gap-1 transition-colors shrink-0">
+            <span>Pelajari Profil Proyek & Tim Pengembang</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </details>
+
+    <!-- Metrik Fakta Terverifikasi -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-4 border-t border-[#D4D2CC]">
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm col-span-1">
+        <div class="text-[11px] font-semibold text-[#5C5C5C] uppercase tracking-wider">Proyek Terpantau</div>
+        <div class="text-xl sm:text-2xl font-bold font-sans text-[#1A1A1A] mt-1">{{ stats.total_projects }}</div>
+        <div class="text-[11px] text-[#5C5C5C] mt-0.5">Sektor jalan aktif TA {{ TARGET_FISCAL_YEAR }}</div>
+      </div>
+
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm col-span-1">
+        <div class="text-[11px] font-semibold text-[#5C5C5C] uppercase tracking-wider">Perlu Perhatian / Anomali</div>
+        <div class="text-xl sm:text-2xl font-bold font-sans {% if stats.attention_projects > 0 %}text-[#B8432F]{% else %}text-[#2D7A4F]{% endif %} mt-1">
+          {{ stats.attention_projects }}
+        </div>
+        <div class="text-[11px] text-[#5C5C5C] mt-0.5">Skor anomali &ge; 30/100</div>
+      </div>
+
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm col-span-2 sm:col-span-1">
+        <div class="text-[11px] font-semibold text-[#5C5C5C] uppercase tracking-wider">Total Pagu Anggaran</div>
+        <div class="text-xs sm:text-base lg:text-lg font-bold font-sans text-[#1B3A5C] mt-1 break-words sm:truncate" title="{{ stats.total_budget | format_rupiah }}">
+          <span class="sm:hidden">{{ stats.total_budget | format_rupiah_ringkas }}</span>
+          <span class="hidden sm:inline">{{ stats.total_budget | format_rupiah }}</span>
+        </div>
+        <div class="text-[11px] text-[#5C5C5C] mt-0.5">Alokasi resmi SiRUP</div>
+      </div>
+
+      <div class="p-3 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm col-span-2 sm:col-span-1">
+        <div class="text-[11px] font-semibold text-[#5C5C5C] uppercase tracking-wider">Waktu Pembaruan Terakhir</div>
+        <div class="text-xs sm:text-sm font-semibold text-[#1A1A1A] mt-1">
+          {{ stats.last_synced_at | format_datetime_ringkas }}
+        </div>
+        <div class="text-[11px] text-[#2D7A4F] mt-0.5">Sinkronisasi otomatis aktif</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Peta Interaktif Sebaran Proyek -->
+  <section aria-labelledby="heading-peta" class="bg-white border border-[#D4D2CC] rounded-sm p-4 sm:p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+      <div>
+        <h2 id="heading-peta" class="font-serif font-bold text-lg sm:text-xl text-[#1B3A5C]">
+          Peta Sebaran Spasial Proyek Jalan
+        </h2>
+        <p class="text-xs text-[#5C5C5C]">
+          Menampilkan {{ stats.mapped_count }} dari {{ stats.total_projects }} proyek dengan koordinat terverifikasi.
+          {% if stats.unmapped_count > 0 %}
+          <span class="text-[#5C5C5C]">({{ stats.unmapped_count }} proyek berstatus koordinat belum spesifik di SiRUP).</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Legenda Skor Peta -->
+      <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1.5 text-[#2D7A4F]">
+          <span class="w-3 h-3 rounded-full bg-[#2D7A4F] inline-block"></span> Normal (0-29)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[#C4890F]">
+          <span class="w-3 h-3 rounded-full bg-[#C4890F] inline-block"></span> Perhatian (30-59)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[#B8432F]">
+          <span class="w-3 h-3 rounded-full bg-[#B8432F] inline-block"></span> Anomali (60-79)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[#8B1A1A]">
+          <span class="w-3 h-3 rounded-full bg-[#8B1A1A] inline-block"></span> Prioritas (80-100)
+        </span>
+      </div>
+    </div>
+
+    <!-- Kontainer Peta Leaflet -->
+    <div id="main-map" class="w-full h-[55vh] md:h-[50vh] border border-[#D4D2CC] bg-[#F0EFEB] rounded-sm z-10" role="region" aria-label="Peta Geografis Proyek"></div>
+  </section>
+
+  <!-- Bilah Pencarian & Filter Proyek -->
+  <section aria-labelledby="heading-filter" class="bg-white border border-[#D4D2CC] rounded-sm p-4 sm:p-5 shadow-sm">
+    <h2 id="heading-filter" class="sr-only">Filter dan Pencarian Proyek</h2>
+    <form method="GET" action="/" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+      {% if selected_klpd_id %}
+      <input type="hidden" name="klpd_id" value="{{ selected_klpd_id }}">
+      {% endif %}
+
+      <!-- Input Cari -->
+      <div>
+        <label for="filter-q" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Cari Ruas Jalan / Kode RUP</label>
+        <input
+          type="text"
+          id="filter-q"
+          name="q"
+          value="{{ filter_q }}"
+          placeholder="Nama jalan, kecamatan, atau kode RUP..."
+          class="w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] focus:bg-white focus:border-[#1B3A5C] min-h-[44px]"
+        >
+      </div>
+
+      <!-- Filter Kategori Skor (Custom Accessible Dropdown) -->
+      <div class="relative custom-dropdown-container">
+        <label id="label-filter-category" for="btn-filter-category" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Kategori Skor Anomali</label>
+        <input type="hidden" name="category" id="filter-category" value="{{ filter_category or '' }}">
+        <button
+          type="button"
+          id="btn-filter-category"
+          class="custom-dropdown-btn tap-target w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] hover:bg-white focus:bg-white focus:border-[#1B3A5C] min-h-[44px] flex items-center justify-between text-left"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-labelledby="label-filter-category btn-filter-category"
+        >
+          <span class="custom-dropdown-label truncate text-[#1A1A1A] pr-1">
+            {% if filter_category == 'Normal' %}Normal (0-29)
+            {% elif filter_category == 'Perlu Diperhatikan' %}Perlu Diperhatikan (30-59)
+            {% elif filter_category == 'Anomali' %}Anomali (60-79)
+            {% elif filter_category == 'Prioritas Pemeriksaan' %}Prioritas Pemeriksaan (80-100)
+            {% else %}Semua Kategori{% endif %}
+          </span>
+          <svg class="w-4 h-4 text-[#5A5A5A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+
+        <div
+          id="menu-filter-category"
+          class="custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D4D2CC] rounded-sm shadow-lg max-h-60 overflow-y-auto z-[1000] p-1 w-full max-w-full"
+          role="listbox"
+          aria-labelledby="label-filter-category"
+        >
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if not filter_category %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value=""
+            tabindex="0"
+          >
+            Semua Kategori
+          </div>
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if filter_category == 'Normal' %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value="Normal"
+            tabindex="0"
+          >
+            Normal (0-29)
+          </div>
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if filter_category == 'Perlu Diperhatikan' %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value="Perlu Diperhatikan"
+            tabindex="0"
+          >
+            Perlu Diperhatikan (30-59)
+          </div>
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if filter_category == 'Anomali' %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value="Anomali"
+            tabindex="0"
+          >
+            Anomali (60-79)
+          </div>
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if filter_category == 'Prioritas Pemeriksaan' %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value="Prioritas Pemeriksaan"
+            tabindex="0"
+          >
+            Prioritas Pemeriksaan (80-100)
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter OPD (Custom Accessible Dropdown dengan Auto-Wrap Teks & Sinkronisasi Input Hidden) -->
+      <div class="relative custom-dropdown-container">
+        <label id="label-filter-opd" for="btn-filter-opd" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Instansi / Satker</label>
+        <input type="hidden" name="opd" id="filter-opd-hidden" value="{{ filter_opd or '' }}">
+        <button
+          type="button"
+          id="btn-filter-opd"
+          class="custom-dropdown-btn tap-target w-full px-3 py-2 text-xs sm:text-sm border border-[#D4D2CC] rounded-sm bg-[#FAFAF8] hover:bg-white focus:bg-white focus:border-[#1B3A5C] min-h-[44px] flex items-center justify-between text-left"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-labelledby="label-filter-opd btn-filter-opd"
+        >
+          <span class="custom-dropdown-label truncate text-[#1A1A1A] pr-1">
+            {{ filter_opd if filter_opd else 'Semua Satker' }}
+          </span>
+          <svg class="w-4 h-4 text-[#5A5A5A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+
+        <div
+          id="menu-filter-opd"
+          class="custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D4D2CC] rounded-sm shadow-lg max-h-60 overflow-y-auto z-[1000] p-1 w-full max-w-full"
+          role="listbox"
+          aria-labelledby="label-filter-opd"
+        >
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if not filter_opd %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value=""
+            tabindex="0"
+          >
+            Semua Satker
+          </div>
+          {% for item in opd_list %}
+          <div
+            class="custom-dropdown-option px-3 py-2 text-xs text-[#1A1A1A] hover:bg-[#F0EFEB] cursor-pointer rounded-sm break-words whitespace-normal min-h-[36px] flex items-center transition-colors {% if filter_opd == item %}bg-blue-50 text-[#1B3A5C] font-semibold{% endif %}"
+            role="option"
+            data-value="{{ item }}"
+            tabindex="0"
+          >
+            {{ item }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Filter -->
+      <div class="flex items-center gap-2">
+        <button
+          type="submit"
+          class="tap-target flex-1 px-4 py-2 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm min-h-[44px]"
+        >
+          Saring
+        </button>
+        {% if filter_q or filter_category or filter_opd %}
+        <a
+          href="/{% if selected_klpd_id %}?klpd_id={{ selected_klpd_id }}{% endif %}"
+          class="tap-target px-3 py-2 bg-stone-200 hover:bg-stone-300 text-[#1A1A1A] text-xs font-semibold rounded-sm text-center min-h-[44px] flex items-center justify-center"
+          title="Reset filter"
+        >
+          Reset
+        </a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- News Feed Kartu Proyek -->
+  <section aria-labelledby="heading-feed" class="space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-[#D4D2CC] pb-2">
+      <h2 id="heading-feed" class="font-serif font-bold text-xl sm:text-2xl text-[#1B3A5C]">
+        Umpan Berita Proyek Pengadaan
+      </h2>
+      <span class="text-xs text-[#5C5C5C]">
+        Menampilkan {{ projects | length }} paket jalan diurutkan berdasarkan skor anomali.
+      </span>
+    </div>
+
+    {% if stats.total_projects == 0 and selected_region_info %}
+    <!-- State Wilayah Tanpa Paket -->
+    <div class="bg-white border border-[#D4D2CC] rounded-sm p-8 text-center my-6 space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 text-[#1B3A5C] flex items-center justify-center text-sm font-mono font-bold border border-blue-200">
+        {{ selected_region_info.klpd_id }}
+      </div>
+      <h3 class="font-serif text-lg font-bold text-[#1B3A5C]">
+        Belum Ada Paket Jalan Terjadwal untuk {{ selected_region_info.region }}
+      </h3>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] max-w-lg mx-auto leading-relaxed">
+        Sistem memindai SiRUP LKPP secara otomatis pada jadwal harian 07:00 WIB. Paket pengadaan jalan baru untuk wilayah ini akan langsung terbarui secara berkala.
+      </p>
+    </div>
+    {% elif projects | length == 0 %}
+    <!-- State Kosong Filter -->
+    <div class="bg-white border border-[#D4D2CC] rounded-sm p-8 text-center">
+      <div class="font-serif text-lg font-bold text-[#1B3A5C] mb-2">Tidak Ditemukan Proyek yang Cocok</div>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] max-w-md mx-auto mb-4">
+        Tidak ada data paket jalan yang memenuhi filter pencarian saat ini. Silakan atur ulang kata kunci atau kembali ke seluruh proyek.
+      </p>
+      <a href="/{% if selected_klpd_id %}?klpd_id={{ selected_klpd_id }}{% endif %}" class="tap-target inline-flex items-center px-4 py-2 bg-[#1B3A5C] text-white text-xs font-semibold rounded-sm hover:bg-[#12273e]">
+        Tampilkan Semua Proyek Wilayah Ini
+      </a>
+    </div>
+    {% else %}
+    <!-- Daftar Kartu Feed -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {% for p in projects %}
+      <article class="bg-white border border-[#D4D2CC] rounded-sm p-5 shadow-sm flex flex-col justify-between hover:border-[#1B3A5C] transition-colors {% if p.total_score >= 80 %}border-l-4 border-l-[#8B1A1A]{% elif p.total_score >= 60 %}border-l-4 border-l-[#B8432F]{% elif p.total_score >= 30 %}border-l-4 border-l-[#C4890F]{% endif %}">
+        <div>
+          <!-- Header Kartu: Badge Skor & RUP -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold {% if p.total_score >= 80 %}bg-[#8B1A1A] text-white{% elif p.total_score >= 60 %}bg-[#B8432F] text-white{% elif p.total_score >= 30 %}bg-[#C4890F] text-stone-900{% else %}bg-[#2D7A4F] text-white{% endif %}">
+                Skor: {{ p.total_score }}/100 &bull; {{ p.score_category }}
+              </span>
+              {% if p.priority_tier == 'high_priority' %}
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                Prioritas Komputasi Tinggi
+              </span>
+              {% endif %}
+              {% if p.evidence_count > 0 %}
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-[#1B3A5C] border border-blue-200">
+                {{ p.evidence_count }} Bukti Foto AI
+              </span>
+              {% endif %}
+            </div>
+            <span class="text-[11px] font-mono text-[#5C5C5C]">
+              RUP {{ p.kode_rup }}
+            </span>
+          </div>
+
+          <!-- Nama Paket Proyek -->
+          <h3 class="font-serif font-bold text-base sm:text-lg text-[#1B3A5C] leading-snug mb-2 break-words [overflow-wrap:anywhere]">
+            <a href="/proyek/{{ p.kode_rup }}" class="hover:underline focus:underline">
+              {{ p.project_name }}
+            </a>
+          </h3>
+
+          <!-- Metadata Lokasi & OPD -->
+          <div class="text-xs text-[#5C5C5C] space-y-1 mb-3">
+            <div class="flex items-start gap-1">
+              <span class="font-semibold text-slate-700">Satker:</span>
+              <span class="truncate">{{ p.opd_name }}</span>
+            </div>
+            <div class="flex items-start gap-1">
+              <span class="font-semibold text-slate-700">Wilayah:</span>
+              <span>{{ p.region }}, {{ p.province or 'Jawa Barat' }}</span>
+            </div>
+            <div class="flex items-start gap-1">
+              <span class="font-semibold text-slate-700">Lokasi:</span>
+              <span>{{ p.location_detail or p.region }}</span>
+            </div>
+            {% if p.schedule_start or p.schedule_end %}
+            <div class="flex items-start gap-1">
+              <span class="font-semibold text-slate-700">Kontrak:</span>
+              <span>{{ p.schedule_start | format_date }} s/d {{ p.schedule_end | format_date }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Pagu Anggaran -->
+          <div class="p-2.5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm mb-3">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-[#5C5C5C]">Pagu Anggaran</div>
+            <div class="text-base font-bold font-sans text-[#1A1A1A] mt-0.5">
+              {{ p.budget_ceiling | format_rupiah }}
+            </div>
+          </div>
+
+          <!-- Ringkasan Alasan Indikator -->
+          <p class="text-xs text-[#1A1A1A] leading-relaxed mb-3 bg-[#F0EFEB] p-2.5 rounded-sm border-l-2 {% if p.total_score >= 60 %}border-l-[#B8432F]{% elif p.total_score >= 30 %}border-l-[#C4890F]{% else %}border-l-[#2D7A4F]{% endif %}">
+            <span class="font-semibold text-[#1B3A5C]">Hasil Deteksi:</span>
+            {{ p.explanation_summary }}
+          </p>
+
+          <!-- Rincian Poin Indikator A s/d E -->
+          {% if p.indicators %}
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            {% for ind in p.indicators %}
+            <span class="text-[10px] px-2 py-0.5 rounded font-mono border {% if ind.points > 0 %}bg-red-50 text-[#B8432F] border-red-200 font-bold{% else %}bg-stone-50 text-stone-600 border-stone-200{% endif %}" title="{{ ind.name }}: {{ ind.explanation }}">
+              {{ ind.indicator }}: {{ ind.points }}/{{ ind.max_points }}
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Footer Kartu Proyek -->
+        <div class="pt-3 border-t border-[#D4D2CC] flex items-center justify-between text-xs mt-2">
+          <a
+            href="{{ p.source_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[11px] text-[#5C5C5C] hover:text-[#1B3A5C] hover:underline inline-flex items-center gap-1 focus:underline"
+            title="Buka dokumen resmi paket {{ p.kode_rup }} di SiRUP LKPP"
+          >
+            Sumber: SiRUP LKPP ↗
+          </a>
+          <a href="/proyek/{{ p.kode_rup }}" class="tap-target font-semibold text-[#1B3A5C] hover:text-[#B8432F] focus:underline">
+            Rincian Kasus 5W+1H &rarr;
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      var mapPoints = {{ map_points_json | safe }};
+      initMainMap('main-map', mapPoints);
+    } catch (err) {
+      console.error('Error initMainMap:', err);
+    }
+
+    try {
+      initRegionSelector('select-region');
+    } catch (err) {
+      console.error('Error initRegionSelector:', err);
+    }
+
+    try {
+      initCustomDropdowns();
+    } catch (err) {
+      console.error('Error initCustomDropdowns:', err);
+    }
+  });
+</script>
+{% endblock %}

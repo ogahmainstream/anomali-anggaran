@@ -1,0 +1,14 @@
+venv/
+.agents/
+AGENTS.md
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.log
+models/best.pt
+*.pt
+.pytest_cache/
+static/uploads/originals/*
+static/uploads/annotated/*
+!static/uploads/.gitkeep

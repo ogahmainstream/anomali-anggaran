@@ -1,0 +1,16 @@
+venv/
+.agents/
+AGENTS.md
+startsistem.bat
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.log
+models/best.pt
+*.pt
+.git/
+.pytest_cache/
+static/uploads/originals/*
+static/uploads/annotated/*
+!static/uploads/.gitkeep

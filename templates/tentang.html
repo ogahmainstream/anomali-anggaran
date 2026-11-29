@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang Proyek - Anomali Anggaran Indonesia{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Navigasi Breadcrumb Editorial -->
+  <nav aria-label="Breadcrumb" class="text-xs text-[#5C5C5C] flex items-center gap-1.5 flex-wrap">
+    <a href="/" class="hover:text-[#1B3A5C] hover:underline transition-colors">Beranda</a>
+    <span aria-hidden="true">&rsaquo;</span>
+    <span class="text-[#1A1A1A] font-semibold">Tentang Proyek & Tim</span>
+  </nav>
+
+  <!-- BLOK 1: LATAR BELAKANG & TUJUAN SINGKAT -->
+  <section class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-4 mb-5">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span class="inline-block px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-[#1B3A5C] border border-slate-200">
+          Inisiatif Pengawasan Terbuka
+        </span>
+        <span class="inline-block px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-[#1B3A5C]/10 text-[#1B3A5C] border border-[#1B3A5C]/20">
+          MVP v1.0 - TAHAP PERCONTOHAN
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#1B3A5C] tracking-tight">
+        Tentang Inisiatif Anomali Anggaran
+      </h1>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1 leading-relaxed">
+        Portal Pengawasan Anggaran Infrastruktur Jalan Berbasis Data Terbuka SiRUP LKPP & Bukti Partisipasi Warga
+      </p>
+    </div>
+
+    <div class="space-y-4 text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
+      <p>
+        <strong>Anomali Anggaran</strong> lahir sebagai portal pengawasan publik independen berbasis data resmi SiRUP LKPP dan bukti foto lapangan warga untuk mendeteksi indikasi kejanggalan proyek infrastruktur jalan di 5 wilayah percontohan Jawa Barat (Kabupaten Kuningan, Kota Bandung, Kota Cirebon, Kabupaten Garut, dan Kabupaten Tasikmalaya) secara transparan dan objektif.
+      </p>
+      <p>
+        Portal ini dirancang berlandaskan prinsip etika: mengedepankan telaah objektif dan praduga tak bersalah. Hasil analisis sistem bukanlah vonis hukum, melainkan instrumen awal berbasis bukti terbuka untuk memudahkan masyarakat, akademisi, dan pengawas kebijakan dalam meneliti kewajaran alokasi anggaran, ketepatan jadwal, serta kesesuaian fisik pengerjaan di lapangan.
+      </p>
+    </div>
+
+    <!-- Kotak Komitmen Transparansi -->
+    <div class="mt-5 p-3.5 bg-[#F0EFEB] border-l-4 border-[#1B3A5C] rounded-r-sm text-xs text-[#1A1A1A] leading-relaxed">
+      <strong>Prinsip Kerja Sama Publik:</strong> Seluruh data rencana pengadaan ditarik langsung dari penyedia data resmi pemerintah (SiRUP LKPP) dan setiap bukti foto kiriman warga diverifikasi secara terukur dengan standar 3 lapis integritas (SHA-256, EXIF GPS, dan bobot kepercayaan).
+    </div>
+  </section>
+
+  <!-- BLOK 2: RINGKASAN ARSITEKTUR HYBRID AI -->
+  <section class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-4 mb-6">
+      <div class="inline-block px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-blue-50 text-[#1B3A5C] border border-blue-200 mb-2">
+        Fondasi Komputasi
+      </div>
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-[#1B3A5C]">
+        Arsitektur Hybrid AI: Vision Terlokalisasi & Statistik Deterministik
+      </h2>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1">
+        Dua pilar komputasi independen yang bekerja selaras tanpa ketergantungan API komersial eksternal.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Kartu 1: AI Vision (YOLOv8) -->
+      <div class="p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-100 text-[#8B1A1A] border border-amber-300">
+              Vision Model
+            </span>
+            <span class="text-[11px] font-mono text-[#5C5C5C]">Edge CPU / Local</span>
+          </div>
+          <h3 class="font-serif font-bold text-base text-[#1B3A5C] mb-2">
+            AI Vision (Custom YOLOv8)
+          </h3>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed mb-3">
+            Model deteksi objek hasil fine-tuning mandiri di Google Colab (<code>best.pt</code>) untuk mengenali 4 kelas kondisi lapangan (jalan berlubang, jalan retak, excavator, dan roller) secara lokal tanpa ketergantungan API berbayar.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-[#D4D2CC] text-[11px] text-[#1A1A1A] space-y-1 bg-white p-3 rounded-sm">
+          <div class="font-semibold text-[#1B3A5C]">Fitur Keamanan & Validasi:</div>
+          <div>&bull; Ambang batas kepekaan deteksi terkunci pada 25% di server</div>
+          <div>&bull; Hash kriptografi SHA-256 global penangkal duplikasi foto</div>
+          <div>&bull; Ekstraksi otomatis metadata kamera (EXIF) dan titik GPS</div>
+        </div>
+      </div>
+
+      <!-- Kartu 2: Mesin Statistik Deterministik -->
+      <div class="p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-100 text-[#2D7A4F] border border-emerald-300">
+              Deterministic Math
+            </span>
+            <span class="text-[11px] font-mono text-[#5C5C5C]">Zero Hallucination</span>
+          </div>
+          <h3 class="font-serif font-bold text-base text-[#1B3A5C] mb-2">
+            Mesin Statistik Deterministik (5 Indikator A-E)
+          </h3>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed mb-3">
+            Mesin perhitungan matematis tanpa LLM untuk membandingkan pagu terhadap median wilayah, keterlambatan jadwal, riwayat perubahan versi, serta konsensus berbobot bukti foto agar hasil 100% konsisten, bebas halusinasi, dan dapat diaudit ulang.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-[#D4D2CC] text-[11px] text-[#1A1A1A] space-y-1 bg-white p-3 rounded-sm">
+          <div class="font-semibold text-[#1B3A5C]">5 Indikator Penilaian Skor (0-100):</div>
+          <div>&bull; <strong>A:</strong> Anomali Nilai Pagu terhadap Median Wilayah (0-25 poin)</div>
+          <div>&bull; <strong>B:</strong> Keterlambatan Jadwal Pemilihan & Kontrak (0-20 poin)</div>
+          <div>&bull; <strong>C:</strong> Kesenjangan Progres Fisik vs Keuangan (0-20 poin)</div>
+          <div>&bull; <strong>D:</strong> Bukti Fisik Lapangan & Verifikasi AI (0-20 poin)</div>
+          <div>&bull; <strong>E:</strong> Riwayat Perubahan Versi Anggaran SiRUP (0-15 poin)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOK PETA JALAN: SKALA RILIS & PETA JALAN PENGEMBANGAN -->
+  <section class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-4 mb-6">
+      <div class="inline-block px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-50 text-[#8B1A1A] border border-amber-200 mb-2">
+        Rencana Skalabilitas
+      </div>
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-[#1B3A5C]">
+        Skala Rilis & Peta Jalan Pengembangan
+      </h2>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1">
+        Fokus validasi tahap percontohan dan tahapan ekspansi pemantauan skala nasional di masa depan.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Kolom 1: Saat Ini MVP v1.0 -->
+      <div class="p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1B3A5C]/10 text-[#1B3A5C] border border-[#1B3A5C]/20">
+              Saat Ini: MVP v1.0 (Tahap Percontohan)
+            </span>
+            <span class="text-[11px] font-mono text-[#2D7A4F] font-semibold whitespace-nowrap">Aktif Berjalan</span>
+          </div>
+          <p class="text-xs text-[#1A1A1A] leading-relaxed mb-3">
+            Fokus validasi sistem pada sektor infrastruktur jalan di 5 wilayah percontohan Jawa Barat (dimulai dari Kabupaten Kuningan, Bandung, Cirebon, Garut, dan Tasikmalaya) dengan mesin 5 indikator deterministik dan AI Vision 4 kelas.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-[#D4D2CC] text-[11px] text-[#5C5C5C] space-y-1 bg-white p-3 rounded-sm">
+          <div>&bull; <strong>Wilayah:</strong> 5 Kab/Kota Jawa Barat (Dimulai dari Kabupaten Kuningan)</div>
+          <div>&bull; <strong>Sektor:</strong> Infrastruktur Jalan & Jembatan Ringan</div>
+          <div>&bull; <strong>Model AI:</strong> YOLOv8 (4 Kelas Kerusakan & Alat Berat)</div>
+        </div>
+      </div>
+
+      <!-- Kolom 2: Visi Selanjutnya Pengembangan v2.0+ -->
+      <div class="p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-purple-50 text-purple-900 border border-purple-200">
+              Visi Selanjutnya: Pengembangan v2.0+
+            </span>
+            <span class="text-[11px] font-mono text-[#5C5C5C] whitespace-nowrap">Peta Jalan</span>
+          </div>
+          <p class="text-xs text-[#1A1A1A] leading-relaxed mb-3">
+            Ekspansi cakupan wilayah ke seluruh provinsi di Indonesia, perluasan pemantauan ke sektor jembatan, drainase, sekolah, dan rumah sakit, perluasan kelas deteksi AI Vision, serta penambahan ringkasan dokumen kontrak otomatis.
+          </p>
+        </div>
+        <div class="pt-3 border-t border-[#D4D2CC] text-[11px] text-[#5C5C5C] space-y-1 bg-white p-3 rounded-sm">
+          <div>&bull; <strong>Cakupan:</strong> Skala Nasional (Lintas Provinsi & Pemda)</div>
+          <div>&bull; <strong>Sektor Baru:</strong> Gedung Sekolah, RSUD, Saluran Drainase</div>
+          <div>&bull; <strong>Modul Lanjutan:</strong> Analisis Dokumen Kontrak & SPK Digital</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOK 3: STRUKTUR TIM & RINCIAN KONTRIBUSI PENGEMBANG -->
+  <section class="bg-white border border-[#D4D2CC] rounded-sm p-5 sm:p-7 shadow-sm">
+    <div class="border-b border-[#D4D2CC] pb-4 mb-6">
+      <div class="inline-block px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-purple-50 text-purple-900 border border-purple-200 mb-2">
+        Tim Pengembang
+      </div>
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-[#1B3A5C]">
+        Struktur Tim & Rincian Kontribusi Pengembang
+      </h2>
+      <p class="text-xs sm:text-sm text-[#5C5C5C] mt-1">
+        Peran terstruktur dalam perancangan ide, arsitektur sistem, pelatihan kecerdasan buatan, dan kendali mutu.
+      </p>
+    </div>
+
+    <!-- Kartu Utama: Muhamad Luthfi Ferdian (Full Width) -->
+    <div class="p-5 sm:p-6 bg-[#FAFAF8] border-2 border-[#1B3A5C] rounded-sm shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#D4D2CC] pb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1B3A5C] text-white uppercase tracking-wider mb-1">
+            Lead Developer & System Architect
+          </span>
+          <h3 class="text-lg sm:text-xl font-serif font-bold text-[#1B3A5C]">
+            Muhamad Luthfi Ferdian
+          </h3>
+        </div>
+        <div class="text-xs font-semibold text-[#5C5C5C] sm:text-right italic">
+          Perancang Ide & Blueprint Proyek, Arsitek Sistem, Fine-Tuning Model AI Vision, & Quality Control Sistem
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-[#1A1A1A] leading-relaxed">
+        <div class="p-3 bg-white border border-[#D4D2CC] rounded-sm space-y-1">
+          <div class="font-bold text-[#1B3A5C]">Konsep & Perancangan:</div>
+          <p class="text-[#5C5C5C]">
+            Mencetuskan ide utama Anomali Anggaran, menyusun blueprint arsitektur, merancang keseluruhan fitur, serta menetapkan standar tampilan agar mudah dipahami masyarakat awam.
+          </p>
+        </div>
+
+        <div class="p-3 bg-white border border-[#D4D2CC] rounded-sm space-y-1">
+          <div class="font-bold text-[#1B3A5C]">Dataset & Pelatihan AI (Google Colab):</div>
+          <p class="text-[#5C5C5C]">
+            Mengevaluasi sampel awal, mengkurasi dataset final dari Roboflow Universe, serta melatih ulang (fine-tuning) dan menguji model AI pendeteksi kerusakan jalan dan alat berat (YOLOv8) secara mandiri di Google Colab hingga menghasilkan model final (<code>best.pt</code>).
+          </p>
+        </div>
+
+        <div class="p-3 bg-white border border-[#D4D2CC] rounded-sm space-y-1">
+          <div class="font-bold text-[#1B3A5C]">Pengelolaan Integrasi Data Resmi:</div>
+          <p class="text-[#5C5C5C]">
+            Merancang sistem penyimpanan data serta menghubungkan data proyek jalan dari portal resmi pemerintah (SiRUP LKPP) agar dapat dipantau secara otomatis dan ditampilkan di peta.
+          </p>
+        </div>
+
+        <div class="p-3 bg-white border border-[#D4D2CC] rounded-sm space-y-1">
+          <div class="font-bold text-[#1B3A5C]">Pembangunan & Keamanan Sistem:</div>
+          <p class="text-[#5C5C5C]">
+            Mengelola pembangunan dan penyatuan seluruh fitur utama aplikasi, mulai dari peta pemantauan, analisis foto lapangan warga, pembaruan data otomatis siklus 24 jam, hingga penerapan standar keamanan web.
+          </p>
+        </div>
+
+        <div class="p-3 bg-white border border-[#D4D2CC] rounded-sm space-y-1">
+          <div class="font-bold text-[#1B3A5C]">Pengujian, Quality Control & Deployment:</div>
+          <p class="text-[#5C5C5C]">
+            Menjalankan pengujian menyeluruh (end-to-end), memastikan kenyamanan tampilan di berbagai perangkat (komputer, tablet, dan ponsel), sterilisasi data pra-rilis, hingga deployment daring ke cloud.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid 4 Anggota Pendukung -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+      <!-- Anggota 2: Muhamad Ardhan Prayata Alawi -->
+      <div class="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-serif font-bold text-base text-[#1B3A5C]">
+              Muhamad Ardhan Prayata Alawi
+            </h4>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-stone-100 text-stone-700 border border-stone-200">
+              Tim Riset
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-[#8B1A1A] italic mb-2">
+            Riset Data Awal & Dukungan Slide dan Dokumen
+          </div>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed">
+            Membantu pencarian manual sampel foto kondisi jalan pada tahap inisiasi proyek, serta membantu penataan desain pada slide presentasi dan dokumen laporan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Anggota 3: Al-Nizar Ilham -->
+      <div class="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-serif font-bold text-base text-[#1B3A5C]">
+              Al-Nizar Ilham
+            </h4>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-stone-100 text-stone-700 border border-stone-200">
+              Tim Sampel
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-[#8B1A1A] italic mb-2">
+            Pengumpulan Sampel Awal & Konsep Desain Logo
+          </div>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed">
+            Membantu menghimpun referensi foto awal kerusakan permukaan jalan untuk bahan evaluasi kebutuhan data, serta membantu perancangan konsep dasar desain logo identitas proyek.
+          </p>
+        </div>
+      </div>
+
+      <!-- Anggota 4: Dida Pratama Juandi -->
+      <div class="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-serif font-bold text-base text-[#1B3A5C]">
+              Dida Pratama Juandi
+            </h4>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-stone-100 text-stone-700 border border-stone-200">
+              Tim Grafis
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-[#8B1A1A] italic mb-2">
+            Eksplorasi Referensi Awal & Penyempurnaan Grafis Logo
+          </div>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed">
+            Membantu penelusuran referensi visual awal kategori jalan dan alat konstruksi pada tahap prapengembangan, serta membantu pengolahan dan penyempurnaan elemen grafis logo proyek.
+          </p>
+        </div>
+      </div>
+
+      <!-- Anggota 5: Arya Pratama Wijaya -->
+      <div class="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D2CC] rounded-sm space-y-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-serif font-bold text-base text-[#1B3A5C]">
+              Arya Pratama Wijaya
+            </h4>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-stone-100 text-stone-700 border border-stone-200">
+              Tim Data
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-[#8B1A1A] italic mb-2">
+            Eksplorasi Sampel Data Awal
+          </div>
+          <p class="text-xs text-[#5C5C5C] leading-relaxed">
+            Membantu pencarian dan pengumpulan sampel foto awal secara manual pada fase inisiasi konsep sebagai bahan pertimbangan awal kebutuhan dataset.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
