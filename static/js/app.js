@@ -82,6 +82,7 @@ function initMainMap(mapElementId, points) {
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> kontributor',
     maxZoom: 18,
+    opacity: 1,
   }).addTo(map);
 
   const validPoints = points.filter((p) => p.latitude !== null && p.longitude !== null && !isNaN(p.latitude) && !isNaN(p.longitude));
@@ -168,6 +169,7 @@ function initDetailMiniMap(mapElementId, lat, lon, title) {
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     maxZoom: 18,
+    opacity: 1,
   }).addTo(map);
 
   const marker = L.circleMarker([lat, lon], {

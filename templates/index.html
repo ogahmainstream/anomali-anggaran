@@ -4,15 +4,26 @@
 
 {% block extra_head %}
 <style>
-  /* Menghilangkan celah garis putih antar-ubin Leaflet akibat fractional DPR/scaling dan konflik Tailwind */
-  .leaflet-tile {
-    outline: 1px solid transparent;
-  }
+  /* Perbaikan permanen celah garis putih antar-ubin Leaflet:
+     - Hapus outline, border, shadow, filter, mix-blend-mode dari ubin
+     - Override max-width: 100% dari Tailwind CDN yang memotong ukuran ubin
+     - Paksa ukuran 257px + bg container halus agar transisi muat lebih rapi */
+  .leaflet-container .leaflet-tile,
   .leaflet-tile-container img.leaflet-tile {
-    width: 257px !important;
-    height: 257px !important;
+    mix-blend-mode: normal !important;
+    filter: none !important;
+    border: 0 !important;
+    outline: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
     max-width: none !important;
     max-height: none !important;
+    width: 257px !important;
+    height: 257px !important;
+  }
+  .leaflet-container {
+    background: #e2e8f0;
   }
 </style>
 {% endblock %}
