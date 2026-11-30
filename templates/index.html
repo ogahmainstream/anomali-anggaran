@@ -2,6 +2,19 @@
 
 {% block title %}Beranda - Umpan Proyek & Peta Sebaran{% endblock %}
 
+{% block extra_head %}
+<style>
+  /* Menghilangkan celah garis putih antar-ubin Leaflet akibat fractional scaling/zoom */
+  .leaflet-tile {
+    outline: 1px solid transparent;
+  }
+  .leaflet-tile-container img.leaflet-tile {
+    width: 256.5px !important;
+    height: 256.5px !important;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="space-y-8">
   <!-- Ringkasan Fakta Nyata & Pemilih Wilayah Nasional -->
