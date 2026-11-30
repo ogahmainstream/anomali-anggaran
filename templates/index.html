@@ -4,13 +4,15 @@
 
 {% block extra_head %}
 <style>
-  /* Menghilangkan celah garis putih antar-ubin Leaflet akibat fractional scaling/zoom */
+  /* Menghilangkan celah garis putih antar-ubin Leaflet akibat fractional DPR/scaling dan konflik Tailwind */
   .leaflet-tile {
     outline: 1px solid transparent;
   }
   .leaflet-tile-container img.leaflet-tile {
-    width: 256.5px !important;
-    height: 256.5px !important;
+    width: 257px !important;
+    height: 257px !important;
+    max-width: none !important;
+    max-height: none !important;
   }
 </style>
 {% endblock %}
@@ -569,6 +571,18 @@
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     try {
+      (function () {
+        var originalInitTile = L.GridLayer.prototype._initTile;
+        L.GridLayer.include({
+          _initTile: function (tile) {
+            originalInitTile.call(this, tile);
+            var tileSize = this.getTileSize();
+            tile.style.width = tileSize.x + 1 + 'px';
+            tile.style.height = tileSize.y + 1 + 'px';
+          }
+        });
+      })();
+
       var mapPoints = {{ map_points_json | safe }};
       initMainMap('main-map', mapPoints);
     } catch (err) {
