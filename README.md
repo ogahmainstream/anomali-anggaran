@@ -168,13 +168,22 @@ docker run -p 7860:7860 -e PORT=7860 anomali-anggaran
 - **Pembangunan & Keamanan Sistem:** Mengelola pembangunan dan penyatuan seluruh fitur utama aplikasi, mulai dari peta pemantauan, analisis foto lapangan warga, pembaruan data otomatis siklus 24 jam, hingga penerapan standar keamanan web.
 - **Pengujian, Quality Control & Deployment:** Menjalankan pengujian menyeluruh (end-to-end), memastikan kenyamanan tampilan di berbagai perangkat (komputer, tablet, dan ponsel), sterilisasi data pra-rilis, hingga deployment daring ke cloud.
 
-### Anggota Pendukung
+### Muhamad Ardhan Prayata Alawi
+**Peran:** `Tim Data` - *Pengumpulan Data Awal & Dukungan Dokumen*
 
-- **Muhamad Ardhan Prayata Alawi** (`Tim Data`) - *Pengumpulan Data Awal & Dukungan Dokumen*
-  Membantu pencarian manual sampel foto kondisi jalan pada tahap inisiasi proyek, serta membantu pembuatan dan penataan desain pada slide presentasi proyek.
-- **Al-Nizar Ilham** (`Tim Sampel`) - *Pengumpulan Sampel Data Awal*
-  Membantu menghimpun dan mencari referensi foto awal kerusakan permukaan jalan untuk bahan evaluasi kebutuhan data pada tahap inisiasi proyek.
-- **Dida Pratama Juandi** (`Tim Data & Grafis`) - *Pencarian Dataset Foto & Desain Logo Proyek*
-  Berperan dalam pencarian dan pengumpulan sampel dataset foto kondisi jalan serta alat berat konstruksi pada tahap awal, sekaligus merancang dan menyempurnakan logo identitas proyek.
-- **Arya Pratama Wijaya** (`Tim Slide`) - *Dukungan Pembuatan Slide Presentasi*
-  Membantu proses pembuatan dan penataan tampilan pada slide presentasi proyek.
+- Membantu pencarian manual sampel foto kondisi jalan pada tahap inisiasi proyek, serta membantu pembuatan dan penataan desain pada slide presentasi proyek.
+
+### Al-Nizar Ilham
+**Peran:** `Tim Sampel` - *Pengumpulan Sampel Data Awal*
+
+- Membantu menghimpun dan mencari referensi foto awal kerusakan permukaan jalan untuk bahan evaluasi kebutuhan data pada tahap inisiasi proyek.
+
+### Dida Pratama Juandi
+**Peran:** `Tim Data & Grafis` - *Pencarian Dataset Foto & Desain Logo Proyek*
+
+- Berperan dalam pencarian dan pengumpulan sampel dataset foto kondisi jalan serta alat berat konstruksi pada tahap awal, sekaligus merancang dan menyempurnakan logo identitas proyek.
+
+### Arya Pratama Wijaya
+**Peran:** `Tim Slide` - *Dukungan Pembuatan Slide Presentasi*
+
+- Membantu proses pembuatan dan penataan tampilan pada slide presentasi proyek.
