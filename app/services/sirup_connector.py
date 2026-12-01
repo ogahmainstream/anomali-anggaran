@@ -16,7 +16,7 @@ from app.config import (
     TARGET_REGION,
     get_region_info,
 )
-from app.database import current_iso_time, get_db_connection, record_audit_log
+from app.database import current_iso_time, get_db_connection, record_audit_log, set_system_metadata
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 NOMINATIM_UA = "AnomaliAnggaran-OSINT/1.0 (pantau.anggaran.publik@gmail.com)"
@@ -266,13 +266,16 @@ def is_physical_road_package(package_name: str) -> bool:
     return any(keyword in name_lower for keyword in ROAD_KEYWORDS)
 
 
-def fetch_sirup_candidate_packages(
+def fetch_sirup_candidate_packages_with_status(
     klpd_id: str = TARGET_KLPD_ID,
     year: int = TARGET_FISCAL_YEAR,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     client_headers = {"User-Agent": USER_AGENT}
     candidate_dict: dict[str, dict[str, Any]] = {}
     search_keywords = ["hotmix", "aspal", "beton", "ruas", "jalan"]
+    success_requests = 0
+    failed_requests = 0
+    last_error: Optional[str] = None
 
     with httpx.Client(timeout=30.0, headers=client_headers) as client:
         for kw in search_keywords:
@@ -288,8 +291,15 @@ def fetch_sirup_candidate_packages(
             try:
                 response = client.get(url, params=params)
                 if response.status_code != 200:
+                    failed_requests += 1
+                    last_error = f"HTTP {response.status_code}"
                     continue
                 data = response.json()
+                if not isinstance(data, dict) or "aaData" not in data:
+                    failed_requests += 1
+                    last_error = "Format respons SiRUP tidak valid"
+                    continue
+                success_requests += 1
                 rows = data.get("aaData", [])
                 for row in rows:
                     if len(row) < 8:
@@ -318,14 +328,30 @@ def fetch_sirup_candidate_packages(
                             "source_url": f"https://sirup.inaproc.id/sirup/home/detailPaketPenyediaPublic2017/{kode_rup}",
                         }
             except Exception as err:
+                failed_requests += 1
+                last_error = str(err)
                 record_audit_log(
                     event_type="SYNC_ERROR",
-                    summary=f"Gagal mengambil daftar paket SiRUP keyword '{kw}': {str(err)}",
-                    details={"keyword": kw, "error": str(err)},
+                    summary=f"Gagal mengambil daftar paket SiRUP keyword '{kw}' ({klpd_id}): {str(err)}",
+                    details={"klpd_id": klpd_id, "keyword": kw, "error": str(err)},
                 )
 
     candidates = list(candidate_dict.values())
     candidates.sort(key=lambda item: item["budget_ceiling"], reverse=True)
+    fetch_meta = {
+        "reachable": success_requests > 0,
+        "success_requests": success_requests,
+        "failed_requests": failed_requests,
+        "last_error": last_error,
+    }
+    return candidates, fetch_meta
+
+
+def fetch_sirup_candidate_packages(
+    klpd_id: str = TARGET_KLPD_ID,
+    year: int = TARGET_FISCAL_YEAR,
+) -> list[dict[str, Any]]:
+    candidates, _ = fetch_sirup_candidate_packages_with_status(klpd_id=klpd_id, year=year)
     return candidates
 
 
@@ -342,7 +368,32 @@ def sync_sirup_packages(
     if not province:
         province = reg_info["province"]
 
-    candidates = fetch_sirup_candidate_packages(klpd_id=klpd_id, year=year)
+    candidates, fetch_meta = fetch_sirup_candidate_packages_with_status(klpd_id=klpd_id, year=year)
+
+    # Mekanisme fail-safe: bila SiRUP timeout atau diblokir firewall, pertahankan seluruh data eksisting SQLite
+    if not fetch_meta["reachable"]:
+        err_msg = fetch_meta.get("last_error") or "Koneksi timeout atau ditolak"
+        record_audit_log(
+            event_type="SYNC_WARN",
+            summary=f"Sinkronisasi SiRUP wilayah {region} ({klpd_id}) tertahan ({err_msg}). Data proyek eksisting tetap dipertahankan aman.",
+            details={
+                "klpd_id": klpd_id,
+                "region": region,
+                "error": err_msg,
+                "fail_safe": True,
+            },
+        )
+        return {
+            "status": "unreachable",
+            "reachable": False,
+            "synced_count": 0,
+            "new_count": 0,
+            "version_changes_count": 0,
+            "geocoded_count": 0,
+            "project_ids": [],
+            "error": err_msg,
+        }
+
     selected_packages = candidates[:limit]
 
     synced_count = 0
@@ -572,22 +623,32 @@ def sync_sirup_packages(
                     synced_count += 1
                     project_ids.append(proj_id)
 
-    record_audit_log(
-        event_type="SYNC_COMPLETED",
-        summary=f"Sinkronisasi SiRUP selesai: {synced_count} paket diproses ({new_count} baru, {version_changes_count} revisi, {geocoded_count} koordinat terisi).",
-        details={
-            "synced_count": synced_count,
-            "new_count": new_count,
-            "version_changes_count": version_changes_count,
-            "geocoded_count": geocoded_count,
-        },
-    )
+    checked_iso = current_iso_time()
+    with get_db_connection() as conn:
+        set_system_metadata(f"last_sync_at:{klpd_id}", checked_iso, conn=conn)
+        set_system_metadata("last_sync_at", checked_iso, conn=conn)
+        record_audit_log(
+            event_type="SYNC_COMPLETED",
+            summary=f"Sinkronisasi SiRUP {region} selesai: {synced_count} paket diproses ({new_count} baru, {version_changes_count} revisi, {geocoded_count} koordinat terisi).",
+            details={
+                "klpd_id": klpd_id,
+                "region": region,
+                "synced_count": synced_count,
+                "new_count": new_count,
+                "version_changes_count": version_changes_count,
+                "geocoded_count": geocoded_count,
+                "checked_at": checked_iso,
+            },
+            conn=conn,
+        )
 
     return {
         "status": "success",
+        "reachable": True,
         "synced_count": synced_count,
         "new_count": new_count,
         "version_changes_count": version_changes_count,
         "geocoded_count": geocoded_count,
+        "checked_at": checked_iso,
         "project_ids": project_ids,
     }

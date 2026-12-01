@@ -15,7 +15,7 @@ from app.config import (
     VERIFIED_REGIONS,
     get_region_info,
 )
-from app.database import get_db_connection
+from app.database import get_db_connection, get_system_metadata
 from app.services.scheduler_service import get_system_status
 
 router = APIRouter(tags=["Pages"])
@@ -58,7 +58,11 @@ LABEL_MAPPING = {
     "SYNC_ERROR": "Kendala Sinkronisasi",
     "SYNC_WARN": "Peringatan Sinkronisasi",
     "SYNC_COMPLETED": "Sinkronisasi SiRUP Selesai",
+    "SCHEDULED_DATA_SYNC": "Sinkronisasi Data Terjadwal",
+    "MANUAL_DATA_SYNC": "Sinkronisasi Data Manual",
+    "SCHEDULED_EVIDENCE_CHECK": "Pemeriksaan Bukti Terjadwal",
     "MANUAL_EVIDENCE_CHECK": "Pemeriksaan Bukti Visual",
+    "SCHEDULED_DEEP_ANALYSIS": "Analisis Mendalam Terjadwal",
     "MANUAL_DEEP_ANALYSIS": "Analisis Mendalam 5 Indikator",
 }
 
@@ -179,6 +183,34 @@ def get_common_context(request: Request, active_page: str = "", selected_klpd_id
     }
 
 
+def resolve_last_synced_at(conn: Any, klpd_id: Optional[str] = None) -> Optional[str]:
+    candidates: list[str] = []
+    if klpd_id:
+        row = conn.execute(
+            "SELECT MAX(last_synced_at) as last_sync FROM projects WHERE klpd_id = ?",
+            (klpd_id,),
+        ).fetchone()
+        if row and row["last_sync"]:
+            candidates.append(str(row["last_sync"]))
+        try:
+            meta_reg = get_system_metadata(f"last_sync_at:{klpd_id}", conn=conn)
+            if meta_reg:
+                candidates.append(meta_reg)
+        except Exception:
+            pass
+    else:
+        row = conn.execute("SELECT MAX(last_synced_at) as last_sync FROM projects").fetchone()
+        if row and row["last_sync"]:
+            candidates.append(str(row["last_sync"]))
+        try:
+            meta_global = get_system_metadata("last_sync_at", conn=conn)
+            if meta_global:
+                candidates.append(meta_global)
+        except Exception:
+            pass
+    return max(candidates) if candidates else None
+
+
 @router.get("/", response_class=HTMLResponse)
 def index_page(
     request: Request,
@@ -234,10 +266,7 @@ def index_page(
                 "SELECT COUNT(*) as cnt FROM projects WHERE latitude IS NOT NULL AND klpd_id = ?",
                 (selected_klpd,),
             ).fetchone()
-            last_sync_row = conn.execute(
-                "SELECT MAX(last_synced_at) as last_sync FROM projects WHERE klpd_id = ?",
-                (selected_klpd,),
-            ).fetchone()
+            last_synced_at = resolve_last_synced_at(conn, klpd_id=selected_klpd)
             attention_row = conn.execute(
                 """
                 SELECT COUNT(*) as cnt FROM projects p
@@ -257,9 +286,7 @@ def index_page(
             mapped_row = conn.execute(
                 "SELECT COUNT(*) as cnt FROM projects WHERE latitude IS NOT NULL"
             ).fetchone()
-            last_sync_row = conn.execute(
-                "SELECT MAX(last_synced_at) as last_sync FROM projects"
-            ).fetchone()
+            last_synced_at = resolve_last_synced_at(conn, klpd_id=None)
             attention_row = conn.execute(
                 """
                 SELECT COUNT(*) as cnt FROM projects p
@@ -276,7 +303,6 @@ def index_page(
         total_budget = int(total_projects_row["total_pagu"]) if total_projects_row else 0
         mapped_count = int(mapped_row["cnt"]) if mapped_row else 0
         unmapped_count = max(0, total_projects - mapped_count)
-        last_synced_at = last_sync_row["last_sync"] if last_sync_row else None
         attention_count = int(attention_row["cnt"]) if attention_row else 0
 
         # Daftar OPD unik untuk filter dropdown
@@ -571,7 +597,7 @@ def status_page(request: Request):
         total_regions = conn.execute("SELECT COUNT(DISTINCT klpd_id) FROM projects WHERE klpd_id IS NOT NULL").fetchone()[0]
         total_evidences = conn.execute("SELECT COUNT(*) FROM evidences").fetchone()[0]
         total_logs = conn.execute("SELECT COUNT(*) FROM audit_logs").fetchone()[0]
-        last_sync = conn.execute("SELECT MAX(last_synced_at) FROM projects").fetchone()[0]
+        last_sync = resolve_last_synced_at(conn, klpd_id=None)
 
     system_status = get_system_status()
 

@@ -24,31 +24,36 @@ DEFAULT_CONFIDENCE = float(os.getenv("DEFAULT_CONFIDENCE", "0.25"))
 CRON_SECRET_TOKEN = os.getenv("CRON_SECRET_TOKEN", "cron-secret-anomali-2026")
 
 # Daftar 5 Wilayah Terverifikasi Resmi di SiRUP LKPP / INAPROC
-VERIFIED_REGIONS: list[dict[str, str]] = [
+VERIFIED_REGIONS: list[dict[str, Any]] = [
     {
         "klpd_id": "D106",
         "region": "Kabupaten Kuningan",
         "province": "Jawa Barat",
+        "sync_limit": 25,
     },
     {
         "klpd_id": "D110",
         "region": "Kabupaten Tasikmalaya",
         "province": "Jawa Barat",
+        "sync_limit": 10,
     },
     {
         "klpd_id": "D99",
         "region": "Kota Bandung",
         "province": "Jawa Barat",
+        "sync_limit": 15,
     },
     {
         "klpd_id": "D112",
         "region": "Kota Cirebon",
         "province": "Jawa Barat",
+        "sync_limit": 15,
     },
     {
         "klpd_id": "D105",
         "region": "Kabupaten Garut",
         "province": "Jawa Barat",
+        "sync_limit": 15,
     },
 ]
 
@@ -60,7 +65,7 @@ TARGET_FISCAL_YEAR = int(os.getenv("TARGET_FISCAL_YEAR", "2026"))
 SIRUP_SYNC_LIMIT = int(os.getenv("SIRUP_SYNC_LIMIT", "25"))
 
 
-def get_region_info(klpd_id: Optional[str]) -> dict[str, str]:
+def get_region_info(klpd_id: Optional[str]) -> dict[str, Any]:
     if not klpd_id:
         return VERIFIED_REGIONS[0]
     for reg in VERIFIED_REGIONS:

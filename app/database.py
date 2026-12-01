@@ -121,6 +121,12 @@ CREATE TABLE IF NOT EXISTS geocode_cache (
     cached_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS system_metadata (
+    key TEXT PRIMARY KEY,
+    value TEXT,
+    updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_projects_kode_rup ON projects(kode_rup);
 CREATE INDEX IF NOT EXISTS idx_projects_priority ON projects(priority_tier);
 CREATE INDEX IF NOT EXISTS idx_projects_region ON projects(region);
@@ -206,3 +212,40 @@ def record_audit_log(
     with get_db_connection() as local_conn:
         cursor = local_conn.execute(sql, params)
         return int(cursor.lastrowid)
+
+
+def set_system_metadata(
+    key: str,
+    value: Optional[str],
+    conn: Optional[sqlite3.Connection] = None,
+) -> None:
+    updated_at = current_iso_time()
+    sql = """
+    INSERT INTO system_metadata (key, value, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = excluded.updated_at
+    """
+    params = (key, value, updated_at)
+
+    if conn is not None:
+        conn.execute(sql, params)
+        return
+
+    with get_db_connection() as local_conn:
+        local_conn.execute(sql, params)
+
+
+def get_system_metadata(
+    key: str,
+    conn: Optional[sqlite3.Connection] = None,
+) -> Optional[str]:
+    sql = "SELECT value FROM system_metadata WHERE key = ?"
+    if conn is not None:
+        row = conn.execute(sql, (key,)).fetchone()
+        return str(row["value"]) if row and row["value"] is not None else None
+
+    with get_db_connection() as local_conn:
+        row = local_conn.execute(sql, (key,)).fetchone()
+        return str(row["value"]) if row and row["value"] is not None else None

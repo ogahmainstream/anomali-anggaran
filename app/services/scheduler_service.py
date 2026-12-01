@@ -8,7 +8,13 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from app.config import DEFAULT_CONFIDENCE, SIRUP_SYNC_LIMIT, VERIFIED_REGIONS
-from app.database import current_iso_time, get_db_connection, record_audit_log
+from app.database import (
+    current_iso_time,
+    get_db_connection,
+    get_system_metadata,
+    record_audit_log,
+    set_system_metadata,
+)
 from app.detector import analyze_image, get_model
 from app.services.anomaly_engine import evaluate_all_projects, evaluate_project
 from app.services.sirup_connector import sync_sirup_packages
@@ -21,48 +27,97 @@ _scheduler: Optional[AsyncIOScheduler] = None
 def get_scheduler() -> AsyncIOScheduler:
     global _scheduler
     if _scheduler is None:
-        _scheduler = AsyncIOScheduler(timezone=JAKARTA_TZ)
+        _scheduler = AsyncIOScheduler(
+            timezone=JAKARTA_TZ,
+            job_defaults={
+                "coalesce": True,
+                "max_instances": 1,
+                "misfire_grace_time": 3600,
+            },
+        )
     return _scheduler
 
 
-def run_data_sync_cycle(is_scheduled: bool = False, per_region_limit: int = 15) -> dict[str, Any]:
+def run_data_sync_cycle(is_scheduled: bool = False, per_region_limit: Optional[int] = None) -> dict[str, Any]:
     total_synced = 0
     total_new = 0
     total_geocoded = 0
     total_versions = 0
+    reachable_regions = 0
+    unreachable_regions = 0
     region_summaries: list[dict[str, Any]] = []
 
     for reg in VERIFIED_REGIONS:
         klpd = reg["klpd_id"]
-        res = sync_sirup_packages(
-            limit=per_region_limit,
-            klpd_id=klpd,
-            region=reg.get("region"),
-            province=reg.get("province"),
-        )
-        s_count = res.get("synced_count", 0)
-        n_count = res.get("new_count", 0)
-        g_count = res.get("geocoded_count", 0)
-        v_count = res.get("version_changes_count", 0)
-        total_synced += s_count
-        total_new += n_count
-        total_geocoded += g_count
-        total_versions += v_count
-        region_summaries.append({
-            "klpd_id": klpd,
-            "region": reg.get("region"),
-            "synced_count": s_count,
-            "new_count": n_count,
-            "geocoded_count": g_count,
-        })
+        reg_limit = per_region_limit if per_region_limit is not None else int(reg.get("sync_limit", 15))
+        try:
+            res = sync_sirup_packages(
+                limit=reg_limit,
+                klpd_id=klpd,
+                region=reg.get("region"),
+                province=reg.get("province"),
+            )
+            is_reachable = bool(res.get("reachable", False))
+            if is_reachable:
+                reachable_regions += 1
+            else:
+                unreachable_regions += 1
+            s_count = res.get("synced_count", 0)
+            n_count = res.get("new_count", 0)
+            g_count = res.get("geocoded_count", 0)
+            v_count = res.get("version_changes_count", 0)
+            total_synced += s_count
+            total_new += n_count
+            total_geocoded += g_count
+            total_versions += v_count
+            region_summaries.append({
+                "klpd_id": klpd,
+                "region": reg.get("region"),
+                "reachable": is_reachable,
+                "synced_count": s_count,
+                "new_count": n_count,
+                "geocoded_count": g_count,
+                "status": res.get("status", "success"),
+            })
+        except Exception as err:
+            unreachable_regions += 1
+            region_summaries.append({
+                "klpd_id": klpd,
+                "region": reg.get("region"),
+                "reachable": False,
+                "synced_count": 0,
+                "new_count": 0,
+                "geocoded_count": 0,
+                "status": "error",
+                "error": str(err),
+            })
 
-    assessments = evaluate_all_projects()
+    checked_iso = current_iso_time()
+    sync_status = "ok"
+    if reachable_regions == 0:
+        sync_status = "unreachable"
+    elif unreachable_regions > 0:
+        sync_status = "partial"
+
+    with get_db_connection() as conn:
+        set_system_metadata("last_sync_status", sync_status, conn=conn)
+        if reachable_regions > 0:
+            set_system_metadata("last_sync_at", checked_iso, conn=conn)
+
+    assessments = evaluate_all_projects() if reachable_regions > 0 else []
 
     event_type = "SCHEDULED_DATA_SYNC" if is_scheduled else "MANUAL_DATA_SYNC"
-    summary = (
-        f"Siklus sinkronisasi data SiRUP ({'terjadwal 07:00 WIB' if is_scheduled else 'manual'}): "
-        f"{total_synced} paket dari {len(VERIFIED_REGIONS)} wilayah diproses, {len(assessments)} penilaian diperbarui."
-    )
+    mode_label = "terjadwal 07:00 WIB" if is_scheduled else "manual"
+    if reachable_regions == 0:
+        summary = (
+            f"Siklus sinkronisasi data SiRUP ({mode_label}): sumber SiRUP tidak dapat dijangkau/diblokir; "
+            f"seluruh data proyek eksisting tetap dipertahankan aman (fail-safe)."
+        )
+    else:
+        summary = (
+            f"Siklus sinkronisasi data SiRUP ({mode_label}): "
+            f"{total_synced} paket dari {reachable_regions}/{len(VERIFIED_REGIONS)} wilayah dicek, {len(assessments)} penilaian diperbarui."
+        )
 
     with get_db_connection() as conn:
         record_audit_log(
@@ -72,11 +127,15 @@ def run_data_sync_cycle(is_scheduled: bool = False, per_region_limit: int = 15) 
             details={
                 "is_scheduled": is_scheduled,
                 "regions_count": len(VERIFIED_REGIONS),
+                "reachable_regions": reachable_regions,
+                "unreachable_regions": unreachable_regions,
+                "sync_status": sync_status,
                 "total_synced": total_synced,
                 "total_new": total_new,
                 "total_geocoded": total_geocoded,
                 "total_versions": total_versions,
                 "evaluated_count": len(assessments),
+                "checked_at": checked_iso,
                 "regions": region_summaries,
             },
             conn=conn,
@@ -84,10 +143,14 @@ def run_data_sync_cycle(is_scheduled: bool = False, per_region_limit: int = 15) 
 
     return {
         "cycle": "data_sync",
-        "status": "success",
+        "status": "success" if reachable_regions > 0 else "unreachable",
+        "sync_status": sync_status,
         "event_type": event_type,
         "synced_count": total_synced,
+        "reachable_regions": reachable_regions,
+        "unreachable_regions": unreachable_regions,
         "evaluated_count": len(assessments),
+        "checked_at": checked_iso,
         "message": summary,
         "regions": region_summaries,
     }
@@ -268,11 +331,17 @@ def get_system_status() -> dict[str, Any]:
         ).fetchone()
 
         ev_row = conn.execute("SELECT COUNT(*) as total FROM evidences").fetchone()
+        proj_sync_row = conn.execute("SELECT MAX(last_synced_at) as last_sync FROM projects").fetchone()
+        meta_sync_at = get_system_metadata("last_sync_at", conn=conn)
+        meta_sync_status = get_system_metadata("last_sync_status", conn=conn) or "ok"
 
         total_projects = int(p_row["total"]) if p_row else 0
         high_priority = int(p_row["high_cnt"] or 0) if p_row else 0
         passive = int(p_row["passive_cnt"] or 0) if p_row else 0
         total_evidences = int(ev_row["total"]) if ev_row else 0
+        proj_last_sync = proj_sync_row["last_sync"] if proj_sync_row else None
+        candidates = [ts for ts in (proj_last_sync, meta_sync_at) if ts]
+        last_sync_at = max(candidates) if candidates else None
 
     model = get_model()
     model_loaded = model is not None
@@ -282,6 +351,8 @@ def get_system_status() -> dict[str, Any]:
         "scheduler": {
             "is_running": is_running,
             "timezone": "Asia/Jakarta",
+            "last_sync_at": last_sync_at,
+            "last_sync_status": meta_sync_status,
             "jobs": jobs_info,
             "schedule_plan": [
                 {"time": "07:00 WIB", "name": "DATA_SYNC", "description": "Sinkronisasi data proyek SiRUP LKPP"},
@@ -317,6 +388,9 @@ def start_scheduler() -> None:
         id="cycle_data_sync",
         name="07:00 WIB Data Sync",
         replace_existing=True,
+        coalesce=True,
+        max_instances=1,
+        misfire_grace_time=3600,
         kwargs={"is_scheduled": True},
     )
 
@@ -327,6 +401,9 @@ def start_scheduler() -> None:
         id="cycle_evidence_check",
         name="12:00 WIB Evidence Check",
         replace_existing=True,
+        coalesce=True,
+        max_instances=1,
+        misfire_grace_time=3600,
         kwargs={"is_scheduled": True},
     )
 
@@ -337,6 +414,9 @@ def start_scheduler() -> None:
         id="cycle_deep_analysis",
         name="21:00 WIB Deep Analysis",
         replace_existing=True,
+        coalesce=True,
+        max_instances=1,
+        misfire_grace_time=3600,
         kwargs={"is_scheduled": True},
     )
 

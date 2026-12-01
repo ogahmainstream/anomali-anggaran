@@ -9,7 +9,7 @@ from fastapi import HTTPException, Request, status
 
 
 def get_client_ip(request: Request) -> str:
-    """Mengambil alamat IP asli klien dengan dukungan reverse proxy Hugging Face Spaces."""
+    """Mengambil alamat IP asli klien dengan dukungan reverse proxy."""
     forwarded = request.headers.get("X-Forwarded-For")
     if forwarded:
         # Ambil IP pertama sebelum koma jika melewati rangkaian proxy

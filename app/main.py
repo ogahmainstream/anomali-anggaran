@@ -32,7 +32,7 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(title="Anomali Anggaran", lifespan=lifespan)
 
-# Middleware HTTP Response Security Headers (Kompatibel dengan Iframe Hugging Face Spaces)
+# Middleware HTTP Response Security Headers
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
