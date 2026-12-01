@@ -297,37 +297,57 @@
         <div id="evidence-feedback" class="hidden"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Input Berkas Foto Kustom & Editorial -->
+          <!-- Input Berkas Foto Kustom & Editorial (Kamera & Galeri Terpisah) -->
           <div>
-            <label id="label-photo-input" for="evidence-photo" class="block text-xs font-semibold text-[#1A1A1A] mb-1">
+            <span id="label-photo-input" class="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
               Foto Lapangan Terkini <span class="text-red-600">*</span>
-            </label>
+            </span>
             <input
               type="file"
-              id="evidence-photo"
-              name="photo"
+              id="evidence-photo-camera"
               accept="image/*"
-              required
+              capture="environment"
               class="sr-only"
+              aria-labelledby="label-photo-input"
             >
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <button
-                type="button"
-                id="btn-select-photo"
-                class="tap-target px-4 py-2.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors min-h-[44px]"
+            <input
+              type="file"
+              id="evidence-photo-gallery"
+              accept="image/*"
+              class="sr-only"
+              aria-labelledby="label-photo-input"
+            >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label
+                for="evidence-photo-camera"
+                id="btn-select-camera"
+                class="tap-target w-full px-3 py-2.5 bg-[#1B3A5C] hover:bg-[#12273e] text-white text-xs font-semibold rounded-sm shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors min-h-[44px] text-center"
               >
                 <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 </svg>
-                <span>Unggah Foto Lapangan</span>
-              </button>
-              <span id="selected-photo-name" class="text-xs text-[#5C5C5C] truncate flex-1 px-1 py-1 sm:py-0">
+                <span>Ambil Foto (Kamera)</span>
+              </label>
+
+              <label
+                for="evidence-photo-gallery"
+                id="btn-select-gallery"
+                class="tap-target w-full px-3 py-2.5 bg-white hover:bg-[#F0EFEB] text-[#1B3A5C] border border-[#1B3A5C] text-xs font-semibold rounded-sm shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors min-h-[44px] text-center"
+              >
+                <svg class="w-4 h-4 text-[#1B3A5C] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <span>Pilih dari Galeri</span>
+              </label>
+            </div>
+            <div class="mt-2 px-2.5 py-1.5 bg-white border border-[#D4D2CC] rounded-sm flex items-center gap-2">
+              <span id="selected-photo-name" class="text-xs text-[#5C5C5C] truncate flex-1">
                 Belum ada foto yang dipilih
               </span>
             </div>
-            <span class="text-[11px] text-[#5C5C5C] mt-1.5 block">
-              Di HP Anda dapat mengambil foto langsung lewat kamera atau memilih dari galeri; di komputer pilih berkas gambar (JPEG, PNG, WEBP). Otomatis dikompresi maks 1280px agar ringan.
+            <span class="text-[11px] text-[#5C5C5C] mt-1.5 block leading-relaxed">
+              Pilih <strong>Ambil Foto (Kamera)</strong> untuk memotret langsung di lokasi proyek, atau <strong>Pilih dari Galeri</strong> untuk memilih foto yang sudah tersimpan (JPEG, PNG, WEBP). Otomatis dikompresi maks 1280px agar ringan.
             </span>
 
             <!-- Preview Gambar Sebelum Unggah -->

@@ -289,8 +289,8 @@ function initEvidenceForm(formId, feedbackId, kodeRup) {
   const feedback = document.getElementById(feedbackId);
   if (!form) return;
 
-  const photoInput = document.getElementById('evidence-photo');
-  const btnSelectPhoto = document.getElementById('btn-select-photo');
+  const cameraInput = document.getElementById('evidence-photo-camera');
+  const galleryInput = document.getElementById('evidence-photo-gallery');
   const selectedPhotoName = document.getElementById('selected-photo-name');
   const previewContainer = document.getElementById('photo-preview-container');
   const previewImg = document.getElementById('photo-preview');
@@ -305,47 +305,87 @@ function initEvidenceForm(formId, feedbackId, kodeRup) {
   const countBadge = document.getElementById('evidence-count-badge');
   const emptyPlaceholder = document.getElementById('evidence-empty-placeholder');
 
-  if (btnSelectPhoto && photoInput) {
-    btnSelectPhoto.addEventListener('click', () => {
-      photoInput.click();
+  let selectedFile = null;
+
+  function isSupportedImageFile(file) {
+    if (!file) return false;
+    const allowedMime = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const mime = (file.type || '').toLowerCase();
+    if (allowedMime.includes(mime)) return true;
+    const name = (file.name || '').toLowerCase();
+    return /\.(jpe?g|png|webp)$/.test(name);
+  }
+
+  function clearSelectedPhoto() {
+    selectedFile = null;
+    if (cameraInput) cameraInput.value = '';
+    if (galleryInput) galleryInput.value = '';
+    if (selectedPhotoName) {
+      selectedPhotoName.textContent = 'Belum ada foto yang dipilih';
+      selectedPhotoName.className = 'text-xs text-[#5C5C5C] truncate flex-1';
+    }
+    if (previewImg) previewImg.src = '#';
+    if (previewContainer) previewContainer.classList.add('hidden');
+  }
+
+  function handlePhotoInputChange(sourceInput, otherInput, sourceLabel) {
+    const file = sourceInput.files && sourceInput.files[0];
+    if (!file) {
+      return;
+    }
+
+    if (!isSupportedImageFile(file)) {
+      sourceInput.value = '';
+      if (feedback) {
+        feedback.className = 'p-3 bg-red-50 border border-red-300 rounded-sm text-xs font-semibold text-[#B8432F] mb-3';
+        feedback.textContent = 'Format foto tidak didukung. Harap pilih berkas gambar JPEG, PNG, atau WEBP.';
+        feedback.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (otherInput) {
+      otherInput.value = '';
+    }
+
+    selectedFile = file;
+
+    if (feedback && (feedback.textContent.includes('Format foto') || feedback.textContent.includes('terlebih dahulu'))) {
+      feedback.classList.add('hidden');
+    }
+
+    if (selectedPhotoName) {
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      selectedPhotoName.textContent = `${file.name} (${sizeKb} KB) - ${sourceLabel}`;
+      selectedPhotoName.className = 'text-xs text-[#1B3A5C] font-semibold truncate flex-1';
+    }
+
+    if (previewContainer && previewImg) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewContainer.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  if (cameraInput) {
+    cameraInput.addEventListener('change', () => {
+      handlePhotoInputChange(cameraInput, galleryInput, 'Kamera');
     });
   }
 
-  if (photoInput && previewContainer && previewImg) {
-    photoInput.addEventListener('change', () => {
-      const file = photoInput.files && photoInput.files[0];
-      if (file) {
-        if (selectedPhotoName) {
-          const sizeKb = Math.round(file.size / 1024);
-          selectedPhotoName.textContent = `${file.name} (${sizeKb} KB)`;
-          selectedPhotoName.className = 'text-xs text-[#1B3A5C] font-semibold truncate flex-1 px-1';
-        }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          previewImg.src = e.target.result;
-          previewContainer.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-      } else {
-        if (selectedPhotoName) {
-          selectedPhotoName.textContent = 'Belum ada foto yang dipilih';
-          selectedPhotoName.className = 'text-xs text-[#5C5C5C] truncate flex-1 px-1';
-        }
-        previewContainer.classList.add('hidden');
-      }
+  if (galleryInput) {
+    galleryInput.addEventListener('change', () => {
+      handlePhotoInputChange(galleryInput, cameraInput, 'Galeri');
     });
+  }
 
-    if (clearPreviewBtn) {
-      clearPreviewBtn.addEventListener('click', () => {
-        photoInput.value = '';
-        if (selectedPhotoName) {
-          selectedPhotoName.textContent = 'Belum ada foto yang dipilih';
-          selectedPhotoName.className = 'text-xs text-[#5C5C5C] truncate flex-1 px-1';
-        }
-        previewImg.src = '#';
-        previewContainer.classList.add('hidden');
-      });
-    }
+  if (clearPreviewBtn) {
+    clearPreviewBtn.addEventListener('click', () => {
+      clearSelectedPhoto();
+    });
   }
 
   if (slider && sliderVal) {
@@ -389,6 +429,16 @@ function initEvidenceForm(formId, feedbackId, kodeRup) {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    if (!selectedFile) {
+      if (feedback) {
+        feedback.className = 'p-3 bg-amber-50 border border-amber-300 rounded-sm text-xs font-semibold text-amber-900 mb-3';
+        feedback.textContent = 'Silakan ambil foto dari kamera atau pilih foto dari galeri terlebih dahulu.';
+        feedback.classList.remove('hidden');
+      }
+      return;
+    }
+
     const submitBtn = document.getElementById('btn-submit-evidence') || form.querySelector('button[type="submit"]');
     if (submitBtn) {
       submitBtn.disabled = true;
@@ -403,6 +453,7 @@ function initEvidenceForm(formId, feedbackId, kodeRup) {
 
     try {
       const formData = new FormData(form);
+      formData.set('photo', selectedFile, selectedFile.name || 'bukti_lapangan.jpg');
       const submittedNote = (formData.get('reporter_note') || '').toString().trim();
       const res = await fetch(`/api/projects/${kodeRup}/evidences`, {
         method: 'POST',
@@ -418,11 +469,7 @@ function initEvidenceForm(formId, feedbackId, kodeRup) {
         }
 
         form.reset();
-        if (selectedPhotoName) {
-          selectedPhotoName.textContent = 'Belum ada foto yang dipilih';
-          selectedPhotoName.className = 'text-xs text-[#5C5C5C] truncate flex-1 px-1';
-        }
-        if (previewContainer) previewContainer.classList.add('hidden');
+        clearSelectedPhoto();
         if (gpsStatus) {
           gpsStatus.textContent = 'Belum diambil';
           gpsStatus.className = 'text-[11px] text-[#5C5C5C]';
